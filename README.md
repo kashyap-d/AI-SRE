@@ -4,4 +4,5 @@ An AI agent that investigates production alerts the way an on-call SRE would. It
 
 Built to show the skills AI-engineer roles ask for in 2026: agents (LangGraph), RAG (Postgres + pgvector), MCP, evals in CI, LLMOps (Langfuse), guardrails, and a provider-agnostic LLM layer (LiteLLM), shipped with FastAPI + Docker.
 
-See [docs/PLAN.md](docs/PLAN.md) for the research, the use case, why each part of the stack is needed, and the roadmap.
+- [docs/PLAN.md](docs/PLAN.md): research, use case, why each part of the stack is needed, roadmap
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): high-level design, agent graph, data model, trade-offs
