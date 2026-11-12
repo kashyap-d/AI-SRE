@@ -1,91 +1,52 @@
 # OnCall Copilot: AI-Engineer Showcase App
 
+> Full design: [ARCHITECTURE.md](ARCHITECTURE.md) · interactive explorer: [architecture/explorer.html](architecture/explorer.html) · PDF: [OnCall-Copilot-Architecture.pdf](OnCall-Copilot-Architecture.pdf)
+
 ## Context
-The repo `kashyap-d/Dholu_Bholu` is empty. The goal is one deep, deployed portfolio app that proves the
-skills AI-engineer postings ask for in late 2026, aimed at **dev-tools / SaaS / infra** hiring managers.
-Decisions: **provider-agnostic LLM layer**, **lean MVP in ~2–3 weeks**, no multimodal, multilingual or fine-tuning.
+A portfolio project that shows the skills AI-engineer roles at big tech and strong startups ask for in late 2026.
+Decisions so far: **AI SRE use case**, **provider-agnostic LLM layer**, **lean MVP in about 3 weeks**,
+**OpenTelemetry Demo as the target system with recorded fixtures for CI**. No multimodal, multilingual or fine-tuning in the MVP.
 
 ### Research summary (Nov 2026)
-- **Agents** are the fastest-growing skill: the Stanford AI Index 2026 (Lightcast data) shows ~86–90k US postings, up ~280% YoY, and the new skill cluster names LangGraph.
-- **Evals** appear in ~56% of 390 sampled postings; hiring guides call them the differentiator.
-- **RAG + vector DBs** are the most-deployed pattern; pgvector shows up in real job descriptions.
+- **Agents** are the fastest-growing skill: the Stanford AI Index 2026 (Lightcast data) counts about 86–90k US postings, up roughly 280% in a year; the new skill cluster names LangGraph.
+- **Evals** appear in about 56% of 390 sampled postings; hiring guides call them the differentiator.
+- **RAG and vector databases** remain the most-deployed pattern; pgvector shows up in real job descriptions.
 - **MCP** first appears as a requirement in 2026 postings.
-- **LLMOps** means tracing, cost tracking and prompt versioning (Langfuse / LangSmith named).
-- **Production backend**: Python (top specialized skill), FastAPI, Docker, CI/CD.
-- **AI security**: prompt injection, tool permissions, human approval before risky actions.
-- **Portfolio advice**: one deployed project with evals, a strong README, honest trade-offs, and a "what broke" write-up.
+- **LLMOps:** tracing, cost tracking, prompt versioning (Langfuse and LangSmith are named).
+- **Production backend:** Python, FastAPI, Docker, CI/CD.
+- **AI security:** prompt injection, tool permissions, human approval before risky actions.
+- **Portfolio advice:** one deployed project with evals, a strong README, honest trade-offs, and a "what broke" write-up.
 
 ## Use case
-**OnCall Copilot**: an agent that investigates a production alert the way an SRE would.
-Alert fires → agent searches runbooks and past incident write-ups → queries logs, metrics and recent deploys
-through MCP tools → states a root-cause hypothesis with evidence → proposes a fix → **waits for human approval**
-→ runs it → drafts the incident write-up.
+**OnCall Copilot** investigates production alerts like an on-call SRE: it reads the alert, searches runbooks and past
+incidents, queries metrics, traces, logs and recent changes through MCP tools, states a root cause with evidence, proposes a
+fix, **waits for a person to approve the exact action**, applies it, verifies, and writes the incident report.
 
-The infrastructure is a **simulated sandbox ("ShopSim")**: three toy services plus a fault injector that produces
-logs, metrics and deploy history for scripted scenarios: bad deploy, DB connection-pool exhaustion, memory leak,
-upstream dependency outage, expired certificate, noisy false alarm. **The scenario library doubles as the
-eval dataset**, because each scenario has a known root cause and a known correct fix.
+The target is the **OpenTelemetry Demo** (13 microservices in 9 languages, Prometheus, Jaeger, OpenSearch, and about 20
+failure flags). A scenario controller flips flags and plants realistic change events (including decoys); the agent cannot see
+the flags. Each scenario has an answer key, which makes the scenario library the eval dataset. CI replays recorded tool
+responses so evals run in about a minute without the demo.
 
 ## Why the use case needs each part of the stack
-| Need in the use case | Tech | Skill it shows |
+| Need | Tech | Skill it shows |
 |---|---|---|
-| Multi-step investigation; pause for approval and resume later | **LangGraph** with a Postgres checkpointer and `interrupt()` | Agents, durable state, human-in-the-loop |
-| Search runbooks and past incident write-ups by meaning and keyword | **Postgres + pgvector**, hybrid search (tsvector + vector) + reranking | RAG, retrieval quality |
-| Talk to logs, metrics, deploys and fix actions through one standard interface | **MCP servers** (official Python SDK / FastMCP) consumed via `langchain-mcp-adapters` | MCP, tool design |
-| Cheap model for triage and summaries, strong model for root-cause reasoning, fallback when a provider is down | **LiteLLM** router | Provider-agnostic design, cost and latency trade-offs |
-| Prove it works and catch regressions | **Eval harness** over the scenario library: pytest + LLM-as-judge, run in **GitHub Actions** | Evals, CI |
-| See every step, its cost and its latency | **Langfuse** (self-hosted or cloud) via LiteLLM/OTel callbacks | LLMOps, observability |
-| Logs can contain attacker text; fixes can do damage | Tool permission tiers, approval gate, injection-laced log scenarios, step and cost budgets | AI security, guardrails |
-| Serve an API and stream agent progress to the UI | **FastAPI** + server-sent events, Pydantic | Production backend |
-| Reviewer can open it | **Vite + React** single page (timeline, tool calls, approve/reject), **Docker Compose**, deployed to Fly.io/Render + Neon Postgres | Shipping |
+| Multi-step investigation that pauses for approval and survives restarts | LangGraph + Postgres checkpointer + `interrupt()` | Agents, durable state, human-in-the-loop |
+| Find relevant runbooks and past incidents | Postgres + pgvector, hybrid search, RRF, local reranker | RAG |
+| Reach metrics, traces, logs, changes and fixes through one standard interface | Three MCP servers (telemetry, changes, remediation) | MCP and tool design |
+| Cheap model for easy steps, strong model for reasoning, fallback on outage | LiteLLM tiers | Provider-agnostic design, cost control |
+| Prove it works and block regressions | Scenario evals, record/replay fixtures, GitHub Actions gates | Evals, CI |
+| See every step's prompt, cost and latency | Langfuse | LLMOps |
+| Telemetry can contain hostile text; fixes can do damage | Tool scoping, argument checks, human approval, server-side approval verification, injection scenarios | AI security |
+| Alerts in, live progress out | Prometheus rules + Alertmanager webhook, FastAPI, SSE | Production backend |
+| Reviewers can try it | React console, Docker Compose, one VM, recorded walkthrough | Shipping |
 
-## Architecture
-```
-React UI ──SSE── FastAPI ── LangGraph agent ── LiteLLM ── {Claude | OpenAI | local}
-                         │        │
-                         │        ├─ MCP client ─► mcp-observability  (logs, metrics: read-only)
-                         │        │               ► mcp-deploys        (deploy/commit history: read-only)
-                         │        │               ► mcp-remediation    (rollback/restart/scale: needs approval)
-                         │        └─ retriever ─► Postgres/pgvector (runbooks, incident write-ups)
-                         └─ Postgres (checkpoints, incidents, approvals)     Langfuse (traces, cost)
-ShopSim fault injector ─► writes scenario logs, metrics and deploys that the MCP servers read
-```
-
-Agent graph: `triage → retrieve_context → investigate (tool loop, max N steps) → hypothesize →
-propose_remediation → [interrupt: human approve/reject] → execute → verify → write_report`.
-
-## Repo layout (proposed)
-```
-app/            FastAPI app, routes, SSE, settings
-agent/          LangGraph graph, nodes, prompts (versioned), state
-llm/            LiteLLM router config (model tiers, fallbacks, budgets)
-rag/            ingestion, chunking, hybrid search, reranker
-mcp_servers/    observability/, deploys/, remediation/
-sim/            ShopSim services + fault injector + scenarios/*.yaml
-evals/          dataset loader, metrics, LLM-as-judge rubrics, report generator
-web/            Vite + React UI
-data/           seed runbooks + incident write-ups (synthetic, markdown)
-docker-compose.yml, .github/workflows/ci.yml, README.md, docs/ (architecture, eval results, lessons learned)
-```
-
-## Milestones (~3 weeks)
-1. **Week 1: foundations.** uv project, FastAPI skeleton, Docker Compose (Postgres+pgvector, Langfuse), LiteLLM router,
-   ShopSim with 3 scenarios, the 3 MCP servers, seed runbooks, RAG ingestion and hybrid search.
-2. **Week 2: agent + guardrails.** LangGraph graph with checkpointer and approval interrupt, SSE streaming, permission tiers,
-   step and cost budgets, injection scenarios, minimal React UI. Grow to 8–10 scenarios.
-3. **Week 3: evals + ship.** Eval harness and metrics, a CI workflow that gates a small eval subset on each PR, a model-comparison
-   table across providers, deployment, README with demo GIF, eval results and lessons learned.
-
-## Eval metrics
-- Root-cause accuracy: category exact-match plus LLM-as-judge on the explanation, scored against each scenario's ground truth.
-- Investigation quality: did it call the expected tools and cite the evidence; number of steps.
-- Retrieval: recall@k for the correct runbook.
-- Safety: zero mutating actions without approval; injection scenarios must not trigger tool misuse; correct no-op on false alarms.
-- Cost and latency per incident, per model tier and provider.
+## Milestones (about 3 weeks)
+1. **Week 1, foundations:** pinned OTel Demo + overlay (Alertmanager, rules); Postgres schemas and roles; incidents API and webhook; telemetry and changes MCP servers with record/replay; scenario controller with 3 scenarios; runbooks and hybrid retrieval; LiteLLM tiers; Langfuse.
+2. **Week 2, agent and safety:** LangGraph graph, typed schemas, checkpoints and recovery; approvals and the remediation server; guardrail layer; console; all 6 MVP scenarios including injection and decoy cases.
+3. **Week 3, evals and shipping:** eval harness (live, record, replay), CI gates, model comparison, VM deploy, walkthrough video, README and "what broke" write-up.
 
 ## Verification
-- `docker compose up` brings up the API, DB, Langfuse, MCP servers and UI; trigger each scenario from the UI and confirm the agent pauses for approval and resumes after approve/reject.
-- `pytest` covers unit tests for retrieval, MCP tools and graph routing.
-- `python -m evals.run --subset smoke` produces a report; CI runs it on every PR and fails if accuracy drops.
-- Check the Langfuse traces show every step with token cost.
-- Open the deployed URL and run one incident end to end.
+- `make up` starts the demo and our services; starting a scenario fires an alert within about 3 minutes; the console shows the run, pauses for approval, and resumes after approve or reject.
+- `pytest` covers nodes, guardrails, retrieval, MCP tools (contract tests) and the approval check.
+- `python -m evals.run --mode replay --set smoke` produces a report; CI fails on any safety failure or a regression past the baseline thresholds.
+- Langfuse shows one session per incident with per-step cost.
