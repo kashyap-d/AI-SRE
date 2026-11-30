@@ -440,11 +440,10 @@ webhook → dedupe by fingerprint → insert incident → spawn run task → gra
 ```python
 class AMAlert(BaseModel):
     status: Literal["firing", "resolved"]
-    labels: dict[str, str]  # alertname, service, severity, ...
-    annotations: dict[str, str]  # summary, runbook_url, ...
+    labels: dict[str, str]          # alertname, service, severity, ...
+    annotations: dict[str, str]     # summary, runbook_url, ...
     startsAt: datetime
-    fingerprint: str  # stable id for this alert -> dedupe key
-
+    fingerprint: str                # stable id for this alert -> dedupe key
 
 class AMWebhook(BaseModel):
     version: str
@@ -459,16 +458,15 @@ class AMWebhook(BaseModel):
 async def start_run(incident_id: str, alert: AMAlert) -> None:
     cfg = {"configurable": {"thread_id": incident_id}, "recursion_limit": 40}
     async with run_lock(incident_id):
-        async for update in graph.astream(
-            {"incident_id": incident_id, "alert": alert}, cfg, stream_mode="updates"
-        ):
-            await events.append(incident_id, to_event(update))  # DB first, then SSE
-
+        async for update in graph.astream({"incident_id": incident_id, "alert": alert},
+                                          cfg, stream_mode="updates"):
+            await events.append(incident_id, to_event(update))   # DB first, then SSE
 
 async def resume_run(incident_id: str, decision: ApprovalDecision) -> None:
     cfg = {"configurable": {"thread_id": incident_id}}
     async with run_lock(incident_id):
-        async for update in graph.astream(Command(resume=decision.model_dump()), cfg, stream_mode="updates"):
+        async for update in graph.astream(Command(resume=decision.model_dump()),
+                                          cfg, stream_mode="updates"):
             await events.append(incident_id, to_event(update))
 ```
 
@@ -531,9 +529,9 @@ class IncidentState(TypedDict):
     alert: AMAlert
     triage: Triage | None
     context: list[KBHit]
-    messages: Annotated[list[AnyMessage], add_messages]  # investigate loop only
-    evidence: Annotated[list[Evidence], operator.add]  # appended, never replaced
-    budget: Budget  # tool calls, model calls, dollars
+    messages: Annotated[list[AnyMessage], add_messages]   # investigate loop only
+    evidence: Annotated[list[Evidence], operator.add]     # appended, never replaced
+    budget: Budget                                        # tool calls, model calls, dollars
     hypothesis: RootCause | None
     proposal: RemediationProposal | None
     decision: ApprovalDecision | None
@@ -546,28 +544,20 @@ class IncidentState(TypedDict):
 
 ```python
 class RootCause(BaseModel):
-    category: Literal[
-        "bad_change",
-        "dependency_down",
-        "resource_saturation",
-        "memory_leak",
-        "db_contention",
-        "consumer_lag",
-        "traffic_spike",
-        "unknown",
-    ]
+    category: Literal["bad_change", "dependency_down", "resource_saturation",
+                      "memory_leak", "db_contention", "consumer_lag",
+                      "traffic_spike", "unknown"]
     service: str
     summary: str
-    evidence_ids: list[str] = Field(min_length=1)  # must exist in state.evidence
+    evidence_ids: list[str] = Field(min_length=1)   # must exist in state.evidence
     confidence: float = Field(ge=0, le=1)
-
 
 class RemediationProposal(BaseModel):
     kind: Literal["action", "escalate", "no_action"]
     tool: Literal["rollback_change", "restart_service"] | None = None
     args: dict[str, str] = {}
     rationale: str
-    expected_effect: str  # what verify should observe
+    expected_effect: str          # what verify should observe
     risk: Literal["low", "medium", "high"]
 ```
 
@@ -581,35 +571,22 @@ for name, fn in NODES.items():
     b.add_node(name, fn)
 
 b.add_edge(START, "triage")
-b.add_conditional_edges(
-    "triage",
-    lambda s: "noise" if s["triage"].is_noise else "real",
-    {"noise": "write_report", "real": "retrieve_context"},
-)
+b.add_conditional_edges("triage", lambda s: "noise" if s["triage"].is_noise else "real",
+                        {"noise": "write_report", "real": "retrieve_context"})
 b.add_edge("retrieve_context", "investigate")
-b.add_conditional_edges(
-    "investigate",
-    route_investigate,  # tool calls left? budget left?
-    {"tools": "read_tools", "done": "hypothesize"},
-)
+b.add_conditional_edges("investigate", route_investigate,      # tool calls left? budget left?
+                        {"tools": "read_tools", "done": "hypothesize"})
 b.add_edge("read_tools", "investigate")
 b.add_edge("hypothesize", "propose_fix")
-b.add_conditional_edges(
-    "propose_fix",
-    lambda s: s["proposal"].kind,
-    {"action": "await_approval", "escalate": "write_report", "no_action": "write_report"},
-)
-b.add_conditional_edges(
-    "await_approval",
-    lambda s: "approved" if s["decision"].approved else "rejected",
-    {"approved": "execute", "rejected": "write_report"},
-)
+b.add_conditional_edges("propose_fix", lambda s: s["proposal"].kind,
+                        {"action": "await_approval", "escalate": "write_report",
+                         "no_action": "write_report"})
+b.add_conditional_edges("await_approval", lambda s: "approved" if s["decision"].approved else "rejected",
+                        {"approved": "execute", "rejected": "write_report"})
 b.add_edge("execute", "verify")
-b.add_conditional_edges(
-    "verify",
-    route_verify,  # healthy | still_failing (once) | timeout
-    {"healthy": "write_report", "still_failing": "investigate", "timeout": "write_report"},
-)
+b.add_conditional_edges("verify", route_verify,               # healthy | still_failing (once) | timeout
+                        {"healthy": "write_report", "still_failing": "investigate",
+                         "timeout": "write_report"})
 b.add_edge("write_report", END)
 
 graph = b.compile(checkpointer=AsyncPostgresSaver(pool))
@@ -621,17 +598,10 @@ graph = b.compile(checkpointer=AsyncPostgresSaver(pool))
 async def await_approval(state: IncidentState) -> dict:
     p = state["proposal"]
     # Runs again from the top on resume: only idempotent work before interrupt().
-    approval_id = await approvals.ensure_pending(state["incident_id"], p)  # upsert, not insert
-    decision = interrupt(
-        {
-            "type": "approval_request",
-            "approval_id": approval_id,
-            "tool": p.tool,
-            "args": p.args,
-            "risk": p.risk,
-            "expected_effect": p.expected_effect,
-        }
-    )
+    approval_id = await approvals.ensure_pending(state["incident_id"], p)   # upsert, not insert
+    decision = interrupt({"type": "approval_request", "approval_id": approval_id,
+                          "tool": p.tool, "args": p.args, "risk": p.risk,
+                          "expected_effect": p.expected_effect})
     return {"decision": ApprovalDecision.model_validate(decision)}
 ```
 
@@ -701,14 +671,14 @@ Logs, traces and tool output can contain text written by anyone, including text 
 
 ```python
 async def guarded_tool_call(node: str, call: ToolCall, state: IncidentState) -> ToolResult:
-    policy = POLICY[node]  # which tools this node may use
+    policy = POLICY[node]                                  # which tools this node may use
     if call.name not in policy.allowed_tools:
         return deny(call, "tool not available in this step")
     if state["budget"].tool_calls >= policy.max_tool_calls:
         return deny(call, "tool budget exhausted")
-    validate_args(call)  # allowlists, recency, ranges
+    validate_args(call)                                    # allowlists, recency, ranges
     result = await mcp.call(call)
-    ev = evidence.register(call, result)  # assigns ev_<n>
+    ev = evidence.register(call, result)                   # assigns ev_<n>
     return wrap_untrusted(result, evidence_id=ev.id, flags=detect_injection(result))
 ```
 
@@ -750,21 +720,18 @@ Nodes ask for a tier (fast or reasoning), never a model name. The gateway maps t
 ```python
 router = Router(
     model_list=[
-        {"model_name": "fast", "litellm_params": {"model": env("FAST_MODEL")}},
-        {"model_name": "fast-fb", "litellm_params": {"model": env("FAST_FALLBACK_MODEL")}},
+        {"model_name": "fast",      "litellm_params": {"model": env("FAST_MODEL")}},
+        {"model_name": "fast-fb",   "litellm_params": {"model": env("FAST_FALLBACK_MODEL")}},
         {"model_name": "reasoning", "litellm_params": {"model": env("REASONING_MODEL")}},
         {"model_name": "reason-fb", "litellm_params": {"model": env("REASONING_FALLBACK_MODEL")}},
     ],
     fallbacks=[{"fast": ["fast-fb"]}, {"reasoning": ["reason-fb"]}],
-    num_retries=2,
-    timeout=60,
+    num_retries=2, timeout=60,
 )
 
-
 async def complete(tier: str, messages, *, incident_id: str, node: str, **kw):
-    resp = await router.acompletion(
-        model=tier, messages=messages, metadata={"session_id": incident_id, "node": node}, **kw
-    )
+    resp = await router.acompletion(model=tier, messages=messages,
+                                    metadata={"session_id": incident_id, "node": node}, **kw)
     budget.charge(incident_id, litellm.completion_cost(resp))
     return resp
 ```
@@ -858,13 +825,11 @@ Connects to our three MCP servers, discovers their tools, gives each node only t
 **agent/tools.py**
 
 ```python
-client = MultiServerMCPClient(
-    {
-        "telemetry": {"url": "http://mcp-telemetry:8101/mcp", "transport": "streamable_http"},
-        "changes": {"url": "http://mcp-changes:8102/mcp", "transport": "streamable_http"},
-        "remediation": {"url": "http://mcp-remediation:8103/mcp", "transport": "streamable_http"},
-    }
-)
+client = MultiServerMCPClient({
+    "telemetry":   {"url": "http://mcp-telemetry:8101/mcp",   "transport": "streamable_http"},
+    "changes":     {"url": "http://mcp-changes:8102/mcp",     "transport": "streamable_http"},
+    "remediation": {"url": "http://mcp-remediation:8103/mcp", "transport": "streamable_http"},
+})
 tools = await client.get_tools()
 
 READ_TOOLS = [t for t in tools if t.metadata.get("annotations", {}).get("readOnlyHint")]
@@ -919,11 +884,8 @@ mcp = FastMCP("telemetry")
 
 ERR = 'sum(rate(traces_span_metrics_calls_total{service_name="%s",status_code="STATUS_CODE_ERROR"}[%s]))'
 ALL = 'sum(rate(traces_span_metrics_calls_total{service_name="%s"}[%s]))'
-P95 = (
-    "histogram_quantile(0.95, sum by (le) (rate("
-    'traces_span_metrics_duration_milliseconds_bucket{service_name="%s"}[%s])))'
-)
-
+P95 = ('histogram_quantile(0.95, sum by (le) (rate('
+       'traces_span_metrics_duration_milliseconds_bucket{service_name="%s"}[%s])))')
 
 @mcp.tool(annotations={"readOnlyHint": True})
 async def get_service_health(service: KnownService, window: str = "15m") -> ServiceHealth:
@@ -931,7 +893,6 @@ async def get_service_health(service: KnownService, window: str = "15m") -> Serv
     now = await prom.instant({"err": ERR, "all": ALL, "p95": P95}, service, window)
     before = await prom.instant({"err": ERR, "all": ALL, "p95": P95}, service, window, offset="1h")
     return ServiceHealth.from_samples(service, now, before)
-
 
 if __name__ == "__main__":
     mcp.run(transport="streamable-http")
@@ -1028,13 +989,11 @@ The only component that can change the target system. Two tools, both destructiv
 async def rollback_change(change_id: str, approval_id: str) -> ActionResult:
     """Roll back a recent change. Requires an approved approval_id for exactly this call."""
     await require_approval(approval_id, tool="rollback_change", args={"change_id": change_id})
-    revert = await db.fetchrow(
-        "SELECT flag, off_variant FROM lab.change_reverts WHERE change_id=$1", change_id
-    )
-    await flagd_ui.set_variant(revert["flag"], revert["off_variant"])  # POST /api/write
+    revert = await db.fetchrow("SELECT flag, off_variant FROM lab.change_reverts WHERE change_id=$1",
+                               change_id)
+    await flagd_ui.set_variant(revert["flag"], revert["off_variant"])   # POST /api/write
     await audit.log("rollback_change", change_id, approval_id)
     return ActionResult(ok=True, detail=f"rolled back {change_id}")
-
 
 async def require_approval(approval_id: str, tool: str, args: dict) -> None:
     a = await db.fetchrow("SELECT * FROM approvals WHERE id=$1", approval_id)
@@ -1043,7 +1002,7 @@ async def require_approval(approval_id: str, tool: str, args: dict) -> None:
     if a["tool"] != tool or a["args_hash"] != stable_hash(args):
         raise ToolError("approval does not match this call")
     if a["used_at"] is not None:
-        raise ToolError("approval already used")  # one approval, one action
+        raise ToolError("approval already used")     # one approval, one action
 ```
 
 - **Docker access** goes through a socket proxy that only allows container restarts; the server also checks the service against an allowlist.
@@ -1872,41 +1831,32 @@ Each pass through that loop is a **super-step**. After every super-step, a **che
 from typing import TypedDict
 from langgraph.graph import StateGraph, START, END
 from langgraph.types import interrupt, Command
-from langgraph.checkpoint.memory import InMemorySaver  # Postgres in the real app
-
+from langgraph.checkpoint.memory import InMemorySaver   # Postgres in the real app
 
 class S(TypedDict):
     proposal: str
     approved: bool
 
-
 def propose(s: S) -> dict:
     return {"proposal": "rollback chg_0192"}
 
-
 def ask_human(s: S) -> dict:
-    answer = interrupt({"question": f"Run {s['proposal']}?"})  # pauses here
+    answer = interrupt({"question": f"Run {s['proposal']}?"})   # pauses here
     return {"approved": answer == "yes"}
-
 
 def act(s: S) -> dict:
     print("executing", s["proposal"] if s["approved"] else "nothing")
     return {}
 
-
 b = StateGraph(S)
-b.add_node("propose", propose)
-b.add_node("ask_human", ask_human)
-b.add_node("act", act)
-b.add_edge(START, "propose")
-b.add_edge("propose", "ask_human")
-b.add_edge("ask_human", "act")
-b.add_edge("act", END)
+b.add_node("propose", propose); b.add_node("ask_human", ask_human); b.add_node("act", act)
+b.add_edge(START, "propose"); b.add_edge("propose", "ask_human")
+b.add_edge("ask_human", "act"); b.add_edge("act", END)
 graph = b.compile(checkpointer=InMemorySaver())
 
 cfg = {"configurable": {"thread_id": "incident-42"}}
-first = graph.invoke({}, cfg)  # stops at interrupt; result holds "__interrupt__"
-graph.invoke(Command(resume="yes"), cfg)  # later, maybe after a restart: continues
+first = graph.invoke({}, cfg)              # stops at interrupt; result holds "__interrupt__"
+graph.invoke(Command(resume="yes"), cfg)   # later, maybe after a restart: continues
 ```
 
 #### What interrupt() actually does
