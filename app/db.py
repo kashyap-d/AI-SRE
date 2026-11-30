@@ -7,6 +7,7 @@ default; we turn the cache off for pooled URLs.
 
 import argparse
 import asyncio
+import json
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -25,9 +26,17 @@ def uses_transaction_pooler(url: str) -> bool:
 async def create_pool(url: str | None = None, *, min_size: int = 1, max_size: int = 10) -> asyncpg.Pool:
     dsn = url or get_settings().database_url.get_secret_value()
     cache = 0 if uses_transaction_pooler(dsn) else 100
-    pool = await asyncpg.create_pool(dsn, min_size=min_size, max_size=max_size, statement_cache_size=cache)
+    pool = await asyncpg.create_pool(
+        dsn, min_size=min_size, max_size=max_size, statement_cache_size=cache, init=_init_connection
+    )
     assert pool is not None
     return pool
+
+
+async def _init_connection(conn: asyncpg.Connection) -> None:
+    """Let the app pass and receive dicts for json/jsonb columns."""
+    for typ in ("json", "jsonb"):
+        await conn.set_type_codec(typ, encoder=json.dumps, decoder=json.loads, schema="pg_catalog")
 
 
 def migration_files() -> list[Path]:
