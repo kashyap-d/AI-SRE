@@ -1044,6 +1044,8 @@ The single database for app data, the knowledge base, agent checkpoints, the cha
 | `public.incident_events` | append-only log: (incident_id, seq, type, node, payload) | api, eval harness |
 | `public.approvals` | tool, args, args_hash, status, decided_by, reason, expires_at, used_at | api, remediation |
 | `public.kb_chunks` | content, metadata, `embedding vector(384)`, `tsv tsvector` | api (retriever) |
+| `public.remediation_audit` | every attempted action: tool, args, outcome (applied, refused, failed) | remediation (insert), eval harness |
+| `public.schema_migrations` | which migrations have run | migration runner |
 | checkpoint tables | LangGraph state snapshots per thread | api |
 | `changes.change_log` | planted deploys and config changes | changes server |
 | `lab.change_reverts` | change → flag mapping | remediation server, controller |

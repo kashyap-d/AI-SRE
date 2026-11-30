@@ -29,4 +29,7 @@ db-up: ## Start a throwaway Postgres + pgvector in Docker (offline tests)
 db-down: ## Stop and delete the local Docker database
 	docker compose down -v
 
-.PHONY: help dev run fmt lint test db-up db-down
+migrate: ## Apply database migrations (DATABASE_SESSION_URL or DATABASE_URL)
+	$(UV) run python -m app.db
+
+.PHONY: help dev run fmt lint test db-up db-down migrate
