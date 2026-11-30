@@ -1,4 +1,4 @@
-# Dholu_Bholu: OnCall Copilot
+# AI-SRE: OnCall Copilot
 
 An AI agent that investigates production alerts the way an on-call SRE would. It searches runbooks and past incidents, queries metrics, traces, logs and recent changes through MCP tools, explains the most likely cause with evidence, proposes a fix, and **waits for a person to approve the exact action** before changing anything. It runs against the [OpenTelemetry Demo](https://github.com/open-telemetry/opentelemetry-demo), a realistic 13-service shop with switchable failures.
 

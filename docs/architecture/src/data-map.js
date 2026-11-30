@@ -6,7 +6,7 @@ window.DATA = window.DATA || {};
 DATA.meta = {
   title: "OnCall Copilot",
   subtitle: "An AI agent that investigates production alerts like an on-call SRE, and asks a person before it changes anything.",
-  repo: "kashyap-d/Dholu_Bholu",
+  repo: "kashyap-d/AI-SRE",
   version: "Architecture v0.2 · MVP · November 2026",
 };
 
