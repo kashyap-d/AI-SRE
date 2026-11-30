@@ -3,12 +3,15 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, SecretStr
+from pydantic import AliasChoices, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    # Later files win: put secrets in .env.local (git-ignored), shared defaults in .env.
+    model_config = SettingsConfigDict(
+        env_file=(".env", ".env.local"), env_file_encoding="utf-8", extra="ignore"
+    )
 
     # "lab" enables the scenario controller and lab routes; "prod" removes them.
     app_mode: Literal["lab", "prod"] = "lab"
@@ -34,7 +37,9 @@ class Settings(BaseSettings):
     # LLM tracing (optional).
     langfuse_public_key: str | None = None
     langfuse_secret_key: SecretStr | None = None
-    langfuse_host: str = "https://cloud.langfuse.com"
+    langfuse_host: str = Field(
+        "https://cloud.langfuse.com", validation_alias=AliasChoices("LANGFUSE_HOST", "LANGFUSE_BASE_URL")
+    )
 
     @property
     def migrations_url(self) -> str:
