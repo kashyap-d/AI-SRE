@@ -1,0 +1,31 @@
+name: ci
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: oncall
+          POSTGRES_PASSWORD: oncall
+          POSTGRES_DB: oncall_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U oncall -d oncall_test"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      DATABASE_URL_TEST: postgresql://oncall:oncall@localhost:5432/oncall_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: make lint
+      - run: make test

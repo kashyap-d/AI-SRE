@@ -1,0 +1,47 @@
+"""Runtime configuration, read from environment variables (and a local .env file)."""
+
+from functools import lru_cache
+from typing import Literal
+
+from pydantic import Field, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    # "lab" enables the scenario controller and lab routes; "prod" removes them.
+    app_mode: Literal["lab", "prod"] = "lab"
+
+    # Supabase connection strings. The pooled URL (transaction mode) serves the app;
+    # the session URL is used for migrations and anything that needs a stable session.
+    database_url: SecretStr = SecretStr("postgresql://oncall:oncall@localhost:5432/oncall")
+    database_session_url: SecretStr | None = None
+
+    # Shared secret for the demo; sent as `Authorization: Bearer <token>`.
+    demo_token: SecretStr | None = None
+
+    # Model tiers. Values are LiteLLM model strings, e.g. "gemini/<model>" or "ollama/<model>".
+    fast_model: str | None = None
+    fast_fallback_model: str | None = None
+    reasoning_model: str | None = None
+    reasoning_fallback_model: str | None = None
+
+    # Spend controls (USD).
+    incident_budget_usd: float = Field(0.50, gt=0)
+    daily_spend_cap_usd: float = Field(5.0, gt=0)
+
+    # LLM tracing (optional).
+    langfuse_public_key: str | None = None
+    langfuse_secret_key: SecretStr | None = None
+    langfuse_host: str = "https://cloud.langfuse.com"
+
+    @property
+    def migrations_url(self) -> str:
+        url = self.database_session_url or self.database_url
+        return url.get_secret_value()
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

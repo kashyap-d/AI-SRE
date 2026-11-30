@@ -1,0 +1,18 @@
+# Local, throwaway Postgres + pgvector for offline development and tests.
+# The real project database is Supabase (see .env.example); tests never touch it.
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: oncall
+      POSTGRES_PASSWORD: oncall
+      POSTGRES_DB: oncall
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./deploy/db/init-test-db.sql:/docker-entrypoint-initdb.d/10-init-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U oncall -d oncall"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
