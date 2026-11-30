@@ -7,8 +7,3 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
-
-# Personal notes: kept locally, never pushed
-docs/learn/
-docs/JOURNAL.md
-docs/PLAN.md
