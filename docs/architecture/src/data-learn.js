@@ -285,7 +285,7 @@ DATA.repo = `oncall-copilot/
 ├─ web/                  Vite + React console
 ├─ migrations/           SQL migrations including roles and grants
 ├─ deploy/               compose overlay, Prometheus rules, Alertmanager config, Caddyfile
-├─ docs/                 PLAN.md, ARCHITECTURE.md, architecture/ (this explorer)
+├─ docs/                 ARCHITECTURE.md, architecture/ (this explorer), PDF
 └─ .github/workflows/    ci.yml (PRs), nightly.yml (live evals + fixture refresh)`;
 
 DATA.glossary = [
