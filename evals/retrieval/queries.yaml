@@ -1,0 +1,33 @@
+# Labelled retrieval set: alert-style queries and the documents a good search must return in the top 5.
+# `expect` lists acceptable documents; a query passes if ANY of them is in the top 5 documents.
+- {query: "CheckoutErrorRateHigh checkout error rate above 5%", service: checkout, expect: [runbooks/checkout, runbooks/general-high-error-rate]}
+- {query: "failed to charge card errors in checkout", service: checkout, expect: [runbooks/payment, incidents/INC-2026-031]}
+- {query: "payment Charge errors invalid token after deploy", service: payment, expect: [runbooks/payment, incidents/INC-2026-031]}
+- {query: "payment service unreachable connection refused", service: payment, expect: [runbooks/payment]}
+- {query: "EmailMemoryHigh email container memory near limit", service: email, expect: [runbooks/email, runbooks/general-memory-leak]}
+- {query: "memory leak after deploy restart or rollback", service: null, expect: [runbooks/general-memory-leak, incidents/INC-2026-027]}
+- {query: "GC pressure high template cache growing", service: email, expect: [runbooks/email, incidents/INC-2026-027]}
+- {query: "frontend request rate 4x normal error rate flat", service: frontend, expect: [runbooks/general-traffic-spike, incidents/INC-2026-019]}
+- {query: "FrontendRequestRateHigh traffic surge campaign", service: frontend, expect: [runbooks/general-traffic-spike, incidents/INC-2026-019]}
+- {query: "fraud-detection consumer lag growing on orders topic", service: fraud-detection, expect: [runbooks/fraud-detection, runbooks/general-kafka-consumer-lag]}
+- {query: "consumer group has zero members lag climbing", service: fraud-detection, expect: [runbooks/general-kafka-consumer-lag, runbooks/fraud-detection]}
+- {query: "accounting falling behind kafka", service: accounting, expect: [runbooks/accounting, runbooks/general-kafka-consumer-lag]}
+- {query: "product catalog slow lock contention database", service: product-catalog, expect: [runbooks/product-catalog]}
+- {query: "ProductCatalogLatencyHigh GetProduct slow", service: product-catalog, expect: [runbooks/product-catalog, runbooks/general-high-latency]}
+- {query: "international shipping quotes slow", service: shipping, expect: [runbooks/shipping]}
+- {query: "ad service high CPU long GC pauses", service: ad, expect: [runbooks/ad]}
+- {query: "cart failures after valkey config change", service: cart, expect: [runbooks/cart]}
+- {query: "recommendation cache failing latency up", service: recommendation, expect: [runbooks/recommendation]}
+- {query: "ServiceLatencyHigh p95 above threshold", service: null, expect: [runbooks/general-high-latency]}
+- {query: "when should the copilot propose a rollback", service: null, expect: [runbooks/general-rollback-policy]}
+- {query: "when to escalate instead of acting", service: null, expect: [runbooks/general-escalation]}
+- {query: "currency conversion errors in checkout totals", service: currency, expect: [runbooks/currency]}
+# Harder cases: exact identifiers from telemetry, and paraphrases with little word overlap.
+- {query: "oteldemo.PaymentService/Charge STATUS_CODE_ERROR", service: payment, expect: [runbooks/payment, incidents/INC-2026-031]}
+- {query: "card processor client initialised version=3.0.1", service: payment, expect: [runbooks/payment, incidents/INC-2026-031]}
+- {query: "orders are failing at the last step of buying", service: checkout, expect: [runbooks/checkout, runbooks/payment, runbooks/general-high-error-rate]}
+- {query: "the box keeps eating RAM until it falls over", service: null, expect: [runbooks/general-memory-leak]}
+- {query: "messages piling up and not being processed", service: null, expect: [runbooks/general-kafka-consumer-lag]}
+- {query: "lots of visitors but nothing is broken", service: frontend, expect: [runbooks/general-traffic-spike, incidents/INC-2026-019]}
+- {query: "send_order_confirmation Timeout::Error", service: email, expect: [runbooks/email, incidents/INC-2026-027]}
+- {query: "blocking pids wait_event Lock", service: product-catalog, expect: [runbooks/product-catalog]}

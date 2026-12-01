@@ -18,7 +18,7 @@ fmt: ## Format code and apply safe lint fixes
 lint: ## Lint, format check and type check
 	$(UV) run ruff check .
 	$(UV) run ruff format --check .
-	$(UV) run mypy app mcp_servers
+	$(UV) run mypy app mcp_servers rag evals
 
 test: ## Run the test suite
 	$(UV) run pytest -q
@@ -32,7 +32,13 @@ db-down: ## Stop and delete the local Docker database
 mcp: ## Run the telemetry (:8101) and changes (:8102) MCP servers; replay mode unless MCP_BACKEND=live
 	$(UV) run python -m mcp_servers.telemetry & $(UV) run python -m mcp_servers.changes; wait
 
+ingest: ## Index kb/ (runbooks, incident reports) into the knowledge base
+	$(UV) run python -m rag.store
+
+eval-retrieval: ## Measure knowledge-base search on the labelled query set
+	$(UV) run python -m evals.retrieval_eval
+
 migrate: ## Apply database migrations (DATABASE_SESSION_URL or DATABASE_URL)
 	$(UV) run python -m app.db
 
-.PHONY: help dev run fmt lint test db-up db-down migrate mcp
+.PHONY: help dev run fmt lint test db-up db-down migrate mcp ingest eval-retrieval

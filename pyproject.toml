@@ -13,6 +13,7 @@ dependencies = [
     "mcp>=1.30.0",
     "langchain-mcp-adapters>=0.3.2",
     "pyyaml>=6.0.4",
+    "fastembed>=0.9.1",
 ]
 
 [dependency-groups]
@@ -23,6 +24,7 @@ dev = [
     "ruff>=0.8",
     "mypy>=1.13",
     "asyncpg-stubs>=0.32.0",
+    "types-pyyaml>=6.0.12.20261122",
 ]
 
 [tool.uv]

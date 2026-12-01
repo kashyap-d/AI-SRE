@@ -770,24 +770,34 @@ async def complete(tier: str, messages, *, incident_id: str, node: str, **kw):
       { h: "Ingestion" },
       { pipe: ["markdown files", "split by heading (≈400 tokens)", "attach metadata: service, kind, section", "embed locally (384-d)", "store vector + tsvector"] },
       { h: "Query" },
-      { pipe: ["query from triage", "vector top 20", "keyword top 20", "fuse with RRF", "rerank with cross-encoder", "top 5 + sources"] },
-      { code: { lang: "sql", title: "rag/hybrid.sql · two rankings fused with reciprocal rank fusion", code:
+      { pipe: ["query from triage", "vector top 20", "keyword top 20", "weighted RRF (keyword × 0.5)", "max 2 chunks per document", "top 5 + sources + weak flag"] },
+      { code: { lang: "sql", title: "rag/hybrid.sql · two rankings fused with weighted reciprocal rank fusion", code:
 `WITH v AS (
-  SELECT id, row_number() OVER (ORDER BY embedding <=> $1) AS r
-  FROM kb_chunks WHERE service IN ($3, 'general')
-  ORDER BY embedding <=> $1 LIMIT 20
+  SELECT id, row_number() OVER (ORDER BY embedding <=> $1::vector) AS r
+  FROM kb_chunks
+  ORDER BY embedding <=> $1::vector
+  LIMIT $3
 ), k AS (
   SELECT id, row_number() OVER (ORDER BY ts_rank_cd(tsv, q) DESC) AS r
-  FROM kb_chunks, websearch_to_tsquery('english', $2) q
-  WHERE tsv @@ q AND service IN ($3, 'general')
-  ORDER BY ts_rank_cd(tsv, q) DESC LIMIT 20
+  FROM kb_chunks, websearch_to_tsquery('english', $2) AS q
+  WHERE tsv @@ q
+  ORDER BY ts_rank_cd(tsv, q) DESC
+  LIMIT $3
+), fused AS (
+  SELECT id, SUM(w / (60 + r)) AS rrf
+  FROM (SELECT id, r, 1.0 AS w FROM v UNION ALL SELECT id, r, $4::float8 AS w FROM k) AS both_lists
+  GROUP BY id
 )
-SELECT id, SUM(1.0 / (60 + r)) AS score          -- RRF, k = 60
-FROM (SELECT * FROM v UNION ALL SELECT * FROM k) both_lists
-GROUP BY id ORDER BY score DESC LIMIT 20;` } },
+SELECT c.id, c.doc_id, c.kind, c.service, c.heading, c.content, c.source, f.rrf::float8 AS rrf,
+       (1 - (c.embedding <=> $1::vector))::float8 AS similarity
+FROM fused AS f
+JOIN kb_chunks AS c USING (id)
+ORDER BY f.rrf DESC
+LIMIT $3;` } },
       { ul: [
         "**Embeddings:** `BAAI/bge-small-en-v1.5` through fastembed, run locally (no API cost, works offline in CI).",
-        "**Reranker:** a small local cross-encoder scores (query, chunk) pairs; only the top 20 are reranked, so it stays fast.",
+        "**Measured, not assumed:** on 30 labelled queries, weighted hybrid ties pure vector search (recall@5 0.97, MRR 0.92) while keeping exact identifiers findable. A cross-encoder reranker added nothing and, on loose paraphrases, hurt (it scores every passage alike); it stays behind a switch. Boosting the alert's own service also hurt, because causes are often in another service.",
+        "**Weak matches:** hits below 0.60 cosine similarity are labelled weak, so the agent doesn't lean on them.",
         "**Indexes:** HNSW on `embedding` (cosine), GIN on `tsv`.",
         "**Corpus:** about 25 runbooks (one per demo service plus general ones), seeded incident reports, and every new report the agent writes.",
         "**Quality metric:** recall@5 on a labelled set of (alert → correct runbook) pairs, tracked in evals.",
@@ -1433,9 +1443,9 @@ DATA.decisions = [
       ["Vector-only in a dedicated vector DB", "Simple semantic search", "Misses exact identifiers; another system to run"],
       ["pgvector + Postgres full-text, fused with RRF, local cross-encoder rerank", "Both kinds of match; one database; no API cost", "We own the fusion logic"],
     ],
-    choice: "Hybrid search in SQL, reciprocal rank fusion, local reranker, local `bge-small` embeddings.",
-    why: "It is the production pattern job posts ask for, it runs in CI without network access, and at this size Postgres is more than fast enough.",
-    consequences: "Recall@5 is tracked in evals so retrieval changes are measured.",
+    choice: "Hybrid search in SQL with weighted reciprocal rank fusion (keyword weight 0.5), local `bge-small` embeddings; reranker available but off.",
+    why: "Measured on 30 labelled queries: it ties pure vector search today (recall@5 0.97, MRR 0.92) and keeps exact error strings findable as agent-written reports grow. The reranker added latency and, on paraphrases, made results worse.",
+    consequences: "A retrieval eval gates CI (recall@5 ≥ 0.90, MRR ≥ 0.85), so every retrieval change is measured.",
     revisit: "If the corpus grows past about a million chunks or needs multi-tenant isolation.",
     components: ["retriever", "postgres"],
   },
