@@ -45,7 +45,11 @@ at once, one gets 200 and the other gets 409. A rejection must give a reason, an
 approval is expired and the incident is closed as self-recovered, so nobody approves a fix for a problem that no longer
 exists.
 
-**6. Why a stub.** It lets the API, the event log, streaming and approvals be built and tested before any model exists.
+**6. Order of writes matters.** The run writes the `approval_request` event *before* setting the status to
+`awaiting_approval`. The other order caused a flaky test (found in milestone 4): a reader could see the status, look for
+the request, and not find it yet. The rule: publish what a state change refers to before announcing the state.
+
+**7. Why a stub.** It lets the API, the event log, streaming and approvals be built and tested before any model exists.
 It also defines the contract the real agent must honour: emit these events, create the approval, pause, resume.
 
 ## Try it

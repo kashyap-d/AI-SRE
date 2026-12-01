@@ -75,8 +75,9 @@ async def open_incident(client: AsyncClient) -> tuple[str, dict[str, Any]]:
         return await status_of(client, incident_id) == "awaiting_approval"
 
     await eventually(waiting)
-    request = next(e for e in await events_of(client, incident_id) if e["type"] == "approval_request")
-    return incident_id, request
+    requests = [e for e in await events_of(client, incident_id) if e["type"] == "approval_request"]
+    assert requests, "status says awaiting_approval, so the approval request must already be in the log"
+    return incident_id, requests[0]
 
 
 async def test_readyz_checks_the_database(client: AsyncClient) -> None:

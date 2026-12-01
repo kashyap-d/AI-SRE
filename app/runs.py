@@ -79,7 +79,7 @@ class StubAgent:
         approval_id = await incidents.ensure_pending_approval(
             self.pool, incident_id, proposal["tool"], proposal["args"], proposal["risk"]
         )
-        await incidents.update(self.pool, incident_id, status="awaiting_approval")
+        # Event first, then status: anyone who sees `awaiting_approval` can also read the request.
         await self._emit(
             incident_id,
             "approval_request",
@@ -90,6 +90,7 @@ class StubAgent:
             risk=proposal["risk"],
             expected_effect=proposal["expected_effect"],
         )
+        await incidents.update(self.pool, incident_id, status="awaiting_approval")
 
     async def resume(self, incident_id: UUID, approval: Approval) -> None:
         await self._emit(
