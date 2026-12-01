@@ -241,8 +241,8 @@ graph = b.compile(checkpointer=AsyncPostgresSaver(pool))` } },
     blocks: [
       { h: "Tiers" },
       { table: { head: ["Tier", "Used by", "Default", "Fallback"], rows: [
-        ["`fast`", "triage, write_report, injection check", "Claude Haiku class", "small OpenAI model or a local model via Ollama"],
-        ["`reasoning`", "investigate, hypothesize, propose_fix", "Claude Sonnet class", "OpenAI flagship class"],
+        ["`fast`", "triage, write_report, injection check", "Gemini 3.5 Flash-Lite (development)", "chosen by the model bake-off"],
+        ["`reasoning`", "investigate, hypothesize, propose_fix", "Gemini 3.8 Flash (development)", "Gemini 3.5 Flash-Lite"],
         ["`judge`", "eval scoring only", "a different family from the agent's reasoning model", "—"],
       ] } },
       { code: { lang: "python", title: "llm/router.py (model names come from env, not code)", code:
@@ -266,6 +266,8 @@ async def complete(tier: str, messages, *, incident_id: str, node: str, **kw):
         "**Prompts** live in `prompts/*.md`, versioned in git; the prompt hash is attached to every trace, so a regression can be tied to a prompt change.",
         "**Prompt caching:** the long, stable parts (system prompt, tool definitions, runbook context) go first so providers that support caching can reuse them across the investigate loop.",
         "**Temperature 0** for structured steps; evals still repeat runs because outputs are not perfectly deterministic.",
+        "**Free-tier reality (measured Dec 2026):** Flash-Lite answered reliably; Flash was often overloaded (503); Pro had no free quota (429). Retries and fallback turned an overloaded reasoning model into a slower answer from the fallback instead of a failed incident.",
+        "**Portability details:** unsupported settings are dropped per provider (`drop_params`; Gemini 3.x rejects `temperature` on its native API); Gemini can run over its OpenAI-compatible endpoint when the key is injected by a network proxy as a Bearer token; costs come from LiteLLM's price list and are stored with 6 decimal places.",
       ] },
     ],
     failures: [

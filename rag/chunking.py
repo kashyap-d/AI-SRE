@@ -43,9 +43,7 @@ def parse_markdown(text: str, doc_id: str, source: str) -> Doc:
         text = text[m.end() :]
     title_match = re.search(r"^# (.+)$", text, re.M)
     title = title_match.group(1).strip() if title_match else doc_id
-    return Doc(
-        doc_id, str(meta.get("kind", "runbook")), str(meta.get("service", "general")), title, text, source
-    )
+    return Doc(doc_id, str(meta.get("kind", "runbook")), str(meta.get("service", "general")), title, text, source)
 
 
 def load_dir(kb_dir: Path) -> list[Doc]:
@@ -90,7 +88,5 @@ def chunk(doc: Doc) -> list[Chunk]:
         anchor = re.sub(r"[^a-z0-9]+", "-", heading.lower()).strip("-")
         for part in _split_long(text):
             content = f"{doc.title} — {heading}\n\n{part.strip()}"
-            chunks.append(
-                Chunk(doc.doc_id, doc.kind, doc.service, heading, content, f"{doc.source}#{anchor}")
-            )
+            chunks.append(Chunk(doc.doc_id, doc.kind, doc.service, heading, content, f"{doc.source}#{anchor}"))
     return chunks

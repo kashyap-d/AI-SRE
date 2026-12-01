@@ -9,9 +9,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     # Later files win: put secrets in .env.local (git-ignored), shared defaults in .env.
-    model_config = SettingsConfigDict(
-        env_file=(".env", ".env.local"), env_file_encoding="utf-8", extra="ignore"
-    )
+    model_config = SettingsConfigDict(env_file=(".env", ".env.local"), env_file_encoding="utf-8", extra="ignore")
 
     # "lab" enables the scenario controller and lab routes; "prod" removes them.
     app_mode: Literal["lab", "prod"] = "lab"
@@ -29,6 +27,11 @@ class Settings(BaseSettings):
     fast_fallback_model: str | None = None
     reasoning_model: str | None = None
     reasoning_fallback_model: str | None = None
+
+    # Gemini: "native" uses Google's API with GEMINI_API_KEY; "openai_compat" uses the OpenAI-compatible endpoint
+    # (Bearer auth), which is how a key injected by a network proxy works.
+    gemini_transport: Literal["native", "openai_compat"] = "native"
+    gemini_api_key: SecretStr | None = None
 
     # Spend controls (USD).
     incident_budget_usd: float = Field(0.50, gt=0)

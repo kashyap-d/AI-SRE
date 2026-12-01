@@ -6,9 +6,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
-IncidentStatus = Literal[
-    "investigating", "awaiting_approval", "remediating", "resolved", "escalated", "closed"
-]
+IncidentStatus = Literal["investigating", "awaiting_approval", "remediating", "resolved", "escalated", "closed"]
 OPEN_STATUSES: tuple[IncidentStatus, ...] = ("investigating", "awaiting_approval", "remediating")
 
 

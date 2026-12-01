@@ -45,14 +45,10 @@ class StubAgent:
         assert inc is not None
         svc = inc.service
         await self._emit(incident_id, "run_started", agent="stub")
-        await self._node(
-            incident_id, "triage", service=svc, symptom="error rate above threshold", is_noise=False
-        )
+        await self._node(incident_id, "triage", service=svc, symptom="error rate above threshold", is_noise=False)
         await self._node(incident_id, "retrieve_context", hits=[f"runbooks/{svc}.md#errors"])
         await self._emit(incident_id, "node_started", "investigate")
-        await self._emit(
-            incident_id, "tool_call", "investigate", tool="get_service_health", args={"service": svc}
-        )
+        await self._emit(incident_id, "tool_call", "investigate", tool="get_service_health", args={"service": svc})
         await self._emit(
             incident_id, "tool_result", "investigate", evidence_id="ev_1", summary="error rate 27% vs 0.2%"
         )
@@ -110,9 +106,7 @@ class StubAgent:
             await incidents.update(self.pool, incident_id, status="resolved")
             await self._emit(incident_id, "run_finished", outcome="resolved")
         else:
-            await self._node(
-                incident_id, "write_report", summary="stub report: fix rejected, handed to a human"
-            )
+            await self._node(incident_id, "write_report", summary="stub report: fix rejected, handed to a human")
             await incidents.update(self.pool, incident_id, status="escalated")
             await self._emit(incident_id, "run_finished", outcome="escalated")
 
@@ -145,9 +139,7 @@ class RunManager:
                     raise
                 except Exception as exc:  # a failed run must be visible, not silent
                     log.exception("run failed for incident %s", incident_id)
-                    await self.events.append(
-                        incident_id, "run_failed", {"error": f"{type(exc).__name__}: {exc}"}
-                    )
+                    await self.events.append(incident_id, "run_failed", {"error": f"{type(exc).__name__}: {exc}"})
 
         self._tasks[incident_id] = asyncio.create_task(guarded(), name=f"run-{incident_id}")
 

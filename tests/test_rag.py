@@ -99,9 +99,7 @@ async def test_search_finds_runbooks_by_identifier_and_meaning(kb: asyncpg.Pool)
 @pytest.mark.db
 async def test_unrelated_queries_are_marked_weak_and_docs_are_capped(kb: asyncpg.Pool) -> None:
     hits = await search(kb, "how do I bake sourdough bread at home")
-    assert hits and all(h.weak for h in hits), (
-        "nothing in an SRE knowledge base should look like a good match"
-    )
+    assert hits and all(h.weak for h in hits), "nothing in an SRE knowledge base should look like a good match"
     many = await search(kb, "payment", k=10)
     per_doc = [h.doc_id for h in many]
     assert max(per_doc.count(d) for d in per_doc) <= 2

@@ -20,9 +20,7 @@ from mcp_servers.common.core import FixtureStore, KnownService, ToolResult, pars
 from mcp_servers.common.server import MCPSettings, add_lab_routes, new_server, serve
 
 PORT = 8102
-READ_ONLY = ToolAnnotations(
-    readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False
-)
+READ_ONLY = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 
 
 class Change(BaseModel):
@@ -105,9 +103,7 @@ class ReplayChanges:
         return next((c for c in self._all() if c.id == change_id), None)
 
 
-def build_server(
-    backend: ChangesBackend, settings: MCPSettings, store: FixtureStore | None = None
-) -> FastMCP:
+def build_server(backend: ChangesBackend, settings: MCPSettings, store: FixtureStore | None = None) -> FastMCP:
     mcp = new_server(
         "changes",
         "Recent deploys and configuration changes per service. A change close in time to a symptom is a "
@@ -117,9 +113,7 @@ def build_server(
     )
 
     @mcp.tool(annotations=READ_ONLY)
-    async def list_changes(
-        service: KnownService | None = None, since: str = "2h", limit: int = 20
-    ) -> ChangeList:
+    async def list_changes(service: KnownService | None = None, since: str = "2h", limit: int = 20) -> ChangeList:
         """Deploys and config changes in the last `since` (max 24h), newest first; optionally one service."""
         start = datetime.now(UTC) - parse_window(since)
         changes = await backend.list(service, start, max(1, min(limit, 100)))

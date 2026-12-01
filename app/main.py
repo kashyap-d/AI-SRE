@@ -101,9 +101,7 @@ def create_app(settings: Settings | None = None, *, step_delay: float = 0.4) -> 
                 continue
             incident_id, created = await incidents.open_or_attach(pool, alert)
             if created:
-                await events.append(
-                    incident_id, "incident_opened", {"alertname": alert.name, "labels": alert.labels}
-                )
+                await events.append(incident_id, "incident_opened", {"alertname": alert.name, "labels": alert.labels})
                 runs.start(incident_id)
             else:
                 await events.append(incident_id, "alert_repeated", {"alertname": alert.name})
@@ -117,9 +115,7 @@ def create_app(settings: Settings | None = None, *, step_delay: float = 0.4) -> 
         return results
 
     @api.get("/incidents", dependencies=[Auth])
-    async def list_incidents(
-        request: Request, limit: Annotated[int, Query(ge=1, le=200)] = 50
-    ) -> list[Incident]:
+    async def list_incidents(request: Request, limit: Annotated[int, Query(ge=1, le=200)] = 50) -> list[Incident]:
         return await incidents.list_recent(pool_of(request), limit)
 
     @api.get("/incidents/{incident_id}", dependencies=[Auth])
@@ -175,9 +171,7 @@ def create_app(settings: Settings | None = None, *, step_delay: float = 0.4) -> 
         )
 
     @api.post("/incidents/{incident_id}/approvals/{approval_id}", dependencies=[Auth])
-    async def decide(
-        incident_id: UUID, approval_id: UUID, body: DecisionIn, request: Request
-    ) -> dict[str, str]:
+    async def decide(incident_id: UUID, approval_id: UUID, body: DecisionIn, request: Request) -> dict[str, str]:
         """Approve or reject a proposed action. The first decision wins; later ones get 409."""
         pool = pool_of(request)
         if body.decision == "reject" and not body.reason.strip():

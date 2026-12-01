@@ -15,9 +15,7 @@ from mcp_servers.common.core import DEFAULT_FIXTURES, FixtureStore
 
 
 class MCPSettings(BaseSettings):
-    model_config = SettingsConfigDict(
-        env_file=(".env", ".env.local"), env_file_encoding="utf-8", extra="ignore"
-    )
+    model_config = SettingsConfigDict(env_file=(".env", ".env.local"), env_file_encoding="utf-8", extra="ignore")
 
     # "replay" answers from fixtures (CI, development); "live" queries the real demo and database.
     mcp_backend: Literal["replay", "live"] = "replay"

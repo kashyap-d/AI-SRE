@@ -18,7 +18,7 @@ fmt: ## Format code and apply safe lint fixes
 lint: ## Lint, format check and type check
 	$(UV) run ruff check .
 	$(UV) run ruff format --check .
-	$(UV) run mypy app mcp_servers rag evals
+	$(UV) run mypy app mcp_servers rag evals llm
 
 test: ## Run the test suite
 	$(UV) run pytest -q
@@ -38,7 +38,10 @@ ingest: ## Index kb/ (runbooks, incident reports) into the knowledge base
 eval-retrieval: ## Measure knowledge-base search on the labelled query set
 	$(UV) run python -m evals.retrieval_eval
 
+llm-smoke: ## One real model call through the gateway (needs a model key)
+	RUN_LLM_TESTS=1 $(UV) run pytest -q tests/test_llm.py -k real_model
+
 migrate: ## Apply database migrations (DATABASE_SESSION_URL or DATABASE_URL)
 	$(UV) run python -m app.db
 
-.PHONY: help dev run fmt lint test db-up db-down migrate mcp ingest eval-retrieval
+.PHONY: help dev run fmt lint test db-up db-down migrate mcp ingest eval-retrieval llm-smoke

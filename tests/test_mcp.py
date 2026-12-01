@@ -94,9 +94,7 @@ async def test_log_search_matches_words_level_and_recent_window() -> None:
         assert len(found["groups"]) == 1 and found["groups"][0]["count"] == 128
         last_seen = datetime.fromisoformat(found["groups"][0]["last_seen"])
         assert datetime.now(UTC) - last_seen < timedelta(minutes=1), "relative fixture times resolve to now"
-        assert (await call(telemetry, "search_logs", service="payment", query="nothing like this"))[
-            "groups"
-        ] == []
+        assert (await call(telemetry, "search_logs", service="payment", query="nothing like this"))["groups"] == []
         info = await call(telemetry, "search_logs", service="payment", level="info")
         assert [g["template"] for g in info["groups"]] == ["card processor client initialised version=<*>"]
 
@@ -104,9 +102,7 @@ async def test_log_search_matches_words_level_and_recent_window() -> None:
 async def test_inputs_are_validated() -> None:
     async with telemetry_session() as telemetry:
         assert await call_error(telemetry, "get_service_health", service="billing")
-        assert "invalid window" in await call_error(
-            telemetry, "get_service_health", service="checkout", window="15x"
-        )
+        assert "invalid window" in await call_error(telemetry, "get_service_health", service="checkout", window="15x")
         assert await call_error(telemetry, "top_errors", service="checkout", window="48h")
         assert "not allowed" in await call_error(
             telemetry, "query_metrics", promql="node_cpu_seconds_total{mode='idle'}"
@@ -159,15 +155,9 @@ async def test_change_log_newest_first_within_window() -> None:
         assert {t.name for t in tools} == {"list_changes", "get_change"}
         assert all(t.annotations and t.annotations.readOnlyHint for t in tools)
         recent = await call(changes, "list_changes")
-        assert [c["id"] for c in recent["changes"]] == ["chg_0192", "chg_0188"], (
-            "3-hour-old change is outside 2h"
-        )
-        assert [c["id"] for c in (await call(changes, "list_changes", since="10m"))["changes"]] == [
-            "chg_0192"
-        ]
-        assert [c["id"] for c in (await call(changes, "list_changes", service="frontend"))["changes"]] == [
-            "chg_0188"
-        ]
+        assert [c["id"] for c in recent["changes"]] == ["chg_0192", "chg_0188"], "3-hour-old change is outside 2h"
+        assert [c["id"] for c in (await call(changes, "list_changes", since="10m"))["changes"]] == ["chg_0192"]
+        assert [c["id"] for c in (await call(changes, "list_changes", service="frontend"))["changes"]] == ["chg_0188"]
         detail = await call(changes, "get_change", change_id="chg_0192")
         assert detail["change"]["summary"].startswith("Switch card processor client")
         missing = await call(changes, "get_change", change_id="chg_nope")
@@ -208,9 +198,7 @@ def free_port() -> int:
 
 
 async def serve_in_background(mcp: FastMCP, port: int) -> tuple[uvicorn.Server, asyncio.Task[None]]:
-    server = uvicorn.Server(
-        uvicorn.Config(mcp.streamable_http_app(), host="127.0.0.1", port=port, log_level="warning")
-    )
+    server = uvicorn.Server(uvicorn.Config(mcp.streamable_http_app(), host="127.0.0.1", port=port, log_level="warning"))
     task = asyncio.create_task(server.serve())
     async with asyncio.timeout(10):
         while not server.started:  # noqa: ASYNC110 - uvicorn exposes a flag, not an event

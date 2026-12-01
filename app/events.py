@@ -56,9 +56,7 @@ class EventLog:
         gap-free and unique even with concurrent writers. It works through Supabase's transaction pooler.
         """
         async with self.pool.acquire() as conn, conn.transaction():
-            await conn.execute(
-                "SELECT pg_advisory_xact_lock(hashtextextended($1::text, 0))", str(incident_id)
-            )
+            await conn.execute("SELECT pg_advisory_xact_lock(hashtextextended($1::text, 0))", str(incident_id))
             row = await conn.fetchrow(
                 "INSERT INTO incident_events (incident_id, seq, type, node, payload) "
                 "SELECT $1, coalesce(max(seq), 0) + 1, $2, $3, $4 "

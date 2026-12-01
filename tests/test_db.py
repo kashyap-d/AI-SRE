@@ -22,9 +22,7 @@ async def as_role(conn: asyncpg.Connection, role: str) -> AsyncIterator[None]:
         yield
 
 
-async def add_incident(
-    conn: asyncpg.Connection, fingerprint: str = "fp-1", status: str = "investigating"
-) -> uuid.UUID:
+async def add_incident(conn: asyncpg.Connection, fingerprint: str = "fp-1", status: str = "investigating") -> uuid.UUID:
     iid = uuid.uuid4()
     await conn.execute(
         "INSERT INTO incidents (id, fingerprint, service, severity, status, alert) "
@@ -51,9 +49,7 @@ async def test_api_role_cannot_read_lab_or_changes(conn: asyncpg.Connection) -> 
 async def test_api_role_appends_events_but_cannot_rewrite_them(conn: asyncpg.Connection) -> None:
     async with as_role(conn, "copilot_api"):
         iid = await add_incident(conn)
-        await conn.execute(
-            "INSERT INTO incident_events (incident_id, seq, type) VALUES ($1, 1, 'node_started')", iid
-        )
+        await conn.execute("INSERT INTO incident_events (incident_id, seq, type) VALUES ($1, 1, 'node_started')", iid)
     for stmt in ("UPDATE incident_events SET type = 'x'", "DELETE FROM incident_events"):
         with pytest.raises(asyncpg.InsufficientPrivilegeError):
             async with as_role(conn, "copilot_api"):
@@ -101,8 +97,7 @@ async def test_remediation_role_can_only_mark_approvals_used(conn: asyncpg.Conne
 
 async def test_eval_harness_reads_answer_keys(conn: asyncpg.Connection) -> None:
     await conn.execute(
-        "INSERT INTO lab.scenario_runs (id, scenario, flags, expected) "
-        "VALUES ($1, 'payment-bad-deploy', '{}', '{}')",
+        "INSERT INTO lab.scenario_runs (id, scenario, flags, expected) VALUES ($1, 'payment-bad-deploy', '{}', '{}')",
         uuid.uuid4(),
     )
     async with as_role(conn, "eval_harness"):

@@ -14,6 +14,8 @@ dependencies = [
     "langchain-mcp-adapters>=0.3.2",
     "pyyaml>=6.0.4",
     "fastembed>=0.9.1",
+    "litellm>=1.111.1",
+    "langfuse>=5.2.0",
 ]
 
 [dependency-groups]
@@ -37,13 +39,18 @@ testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"
 asyncio_default_test_loop_scope = "session"
+filterwarnings = [
+    # LiteLLM ships TypedDicts that trigger a harmless Pydantic warning on import.
+    "ignore:Item.*ReadOnly:UserWarning",
+    "ignore:Items.*ReadOnly:UserWarning",
+]
 markers = [
     "db: needs a Postgres database (DATABASE_URL_TEST)",
     "llm: calls a real model provider; skipped without API keys",
 ]
 
 [tool.ruff]
-line-length = 110
+line-length = 120
 target-version = "py312"
 extend-exclude = ["docs"]
 

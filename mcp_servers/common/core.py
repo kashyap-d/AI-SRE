@@ -94,9 +94,7 @@ class FixtureStore:
     unaffected service looks normal in a real incident. Anything else is a `fixture_miss`.
     """
 
-    def __init__(
-        self, server: str, fixtures_dir: Path = DEFAULT_FIXTURES, scenario: str | None = None
-    ) -> None:
+    def __init__(self, server: str, fixtures_dir: Path = DEFAULT_FIXTURES, scenario: str | None = None) -> None:
         self.server, self.dir = server, fixtures_dir
         self.scenario: str | None = None
         self.anchor = datetime.now(UTC)
@@ -110,9 +108,7 @@ class FixtureStore:
     def set_scenario(self, scenario: str) -> None:
         path = self.dir / scenario / f"{self.server}.json"
         if not path.is_file():
-            raise ValueError(
-                f"no {self.server} fixtures for scenario {scenario!r} (have: {self.scenarios()})"
-            )
+            raise ValueError(f"no {self.server} fixtures for scenario {scenario!r} (have: {self.scenarios()})")
         self._data = json.loads(path.read_text())
         self.scenario = scenario
         self.anchor = datetime.now(UTC)  # replayed timestamps are relative to when the scenario started

@@ -53,8 +53,7 @@ async def open_or_attach(pool: asyncpg.Pool, alert: AMAlert) -> tuple[UUID, bool
 
 async def find_open(pool: asyncpg.Pool, fingerprint: str) -> UUID | None:
     found: UUID | None = await pool.fetchval(
-        "SELECT id FROM incidents "
-        "WHERE fingerprint = $1 AND status NOT IN ('resolved', 'escalated', 'closed')",
+        "SELECT id FROM incidents WHERE fingerprint = $1 AND status NOT IN ('resolved', 'escalated', 'closed')",
         fingerprint,
     )
     return found
@@ -66,15 +65,11 @@ async def get(pool: asyncpg.Pool, incident_id: UUID) -> Incident | None:
 
 
 async def list_recent(pool: asyncpg.Pool, limit: int = 50) -> list[Incident]:
-    rows = await pool.fetch(
-        f"SELECT {_INCIDENT_COLS} FROM incidents ORDER BY created_at DESC LIMIT $1", limit
-    )
+    rows = await pool.fetch(f"SELECT {_INCIDENT_COLS} FROM incidents ORDER BY created_at DESC LIMIT $1", limit)
     return [Incident(**dict(r)) for r in rows]
 
 
-async def update(
-    pool: asyncpg.Pool, incident_id: UUID, *, status: IncidentStatus | None = None, **fields: Any
-) -> None:
+async def update(pool: asyncpg.Pool, incident_id: UUID, *, status: IncidentStatus | None = None, **fields: Any) -> None:
     allowed = {"root_cause", "proposal"}
     if unknown := set(fields) - allowed:
         raise ValueError(f"cannot update {unknown}")
@@ -144,8 +139,7 @@ async def get_approval(pool: asyncpg.Pool, approval_id: UUID) -> Approval | None
 
 async def expire_pending(pool: asyncpg.Pool, incident_id: UUID) -> int:
     result: str = await pool.execute(
-        "UPDATE approvals SET status = 'expired', decided_at = now() "
-        "WHERE incident_id = $1 AND status = 'pending'",
+        "UPDATE approvals SET status = 'expired', decided_at = now() WHERE incident_id = $1 AND status = 'pending'",
         incident_id,
     )
     return int(result.split()[-1])

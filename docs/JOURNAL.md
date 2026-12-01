@@ -20,3 +20,6 @@ scenarios use) for the public link, and a recorded video as the always-on fallba
 The agent asks for a tier ("fast" or "reasoning"), never a model. We develop on Gemini's free tier, then run every
 scenario on several providers and pick each tier by safety first, then accuracy, then cost and latency. The results table
 goes in the README.
+First contact with the free tier (Dec 2026): Flash-Lite worked, Flash was often overloaded (503), Pro had no free quota
+(429), older models were retired (404). Retries plus a fallback model turned an overloaded reasoning call into a slower
+answer instead of a failure; that's the case for a gateway in one example.

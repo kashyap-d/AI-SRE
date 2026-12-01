@@ -161,9 +161,7 @@ async def test_alert_resolving_while_waiting_expires_the_approval(client: AsyncC
 
 async def test_replay_starts_after_last_event_id(client: AsyncClient) -> None:
     incident_id, _ = await open_incident(client)
-    r = await client.get(
-        f"/incidents/{incident_id}/events", params={"follow": "false"}, headers={"Last-Event-ID": "3"}
-    )
+    r = await client.get(f"/incidents/{incident_id}/events", params={"follow": "false"}, headers={"Last-Event-ID": "3"})
     ids = [int(line[4:]) for line in r.text.splitlines() if line.startswith("id: ")]
     assert ids and ids[0] == 4
     assert r.headers["content-type"].startswith("text/event-stream")
@@ -183,9 +181,7 @@ async def test_live_subscribers_get_new_events(db_url: str) -> None:
         q = broker.subscribe(iid)
         sent = await asyncio.gather(*(log.append(iid, "tick", {"n": i}) for i in range(20)))
         got = [q.get_nowait() for _ in range(20)]
-        assert sorted(e.seq for e in sent) == list(range(1, 21)), (
-            "concurrent appends get unique, gap-free seqs"
-        )
+        assert sorted(e.seq for e in sent) == list(range(1, 21)), "concurrent appends get unique, gap-free seqs"
         assert {e.seq for e in got} == set(range(1, 21))
         assert sse_format(got[0]).startswith(f"id: {got[0].seq}\n")
         broker.unsubscribe(iid, q)

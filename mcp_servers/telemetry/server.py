@@ -15,9 +15,7 @@ from mcp_servers.common.core import FixtureStore, KnownService, ToolResult, chec
 from mcp_servers.common.server import MCPSettings, add_lab_routes, new_server, serve
 
 PORT = 8101
-READ_ONLY = ToolAnnotations(
-    readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False
-)
+READ_ONLY = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 LogLevel = Literal["error", "warn", "info"]
 
 
@@ -105,9 +103,7 @@ class TelemetryBackend(Protocol):
     async def service_health(self, service: str, window: str) -> ServiceHealth: ...
     async def top_errors(self, service: str, window: str, limit: int) -> TopErrors: ...
     async def trace(self, trace_id: str) -> TraceSummary: ...
-    async def logs(
-        self, service: str, query: str, window: str, level: LogLevel | None, limit: int
-    ) -> LogGroups: ...
+    async def logs(self, service: str, query: str, window: str, level: LogLevel | None, limit: int) -> LogGroups: ...
     async def resources(self, service: str, window: str) -> ResourceUsage: ...
     async def metrics(self, promql: str, window: str) -> MetricQueryResult: ...
 
@@ -140,9 +136,7 @@ class ReplayTelemetry:
         data, _ = self.store.get("traces", trace_id.strip().lower())
         return TraceSummary(trace_id=trace_id, **(data or {}), **self._meta(data))
 
-    async def logs(
-        self, service: str, query: str, window: str, level: LogLevel | None, limit: int
-    ) -> LogGroups:
+    async def logs(self, service: str, query: str, window: str, level: LogLevel | None, limit: int) -> LogGroups:
         data, _ = self.store.get("logs", service)
         since = datetime.now(UTC) - parse_window(window)
         terms = query.lower().split()
@@ -154,9 +148,7 @@ class ReplayTelemetry:
             and all(t in f"{g.template} {g.example}".lower() for t in terms)
         ]  # fmt: skip
         groups.sort(key=lambda g: g.count, reverse=True)
-        return LogGroups(
-            service=service, query=query, window=window, groups=groups[:limit], **self._meta(data)
-        )
+        return LogGroups(service=service, query=query, window=window, groups=groups[:limit], **self._meta(data))
 
     async def resources(self, service: str, window: str) -> ResourceUsage:
         data, _ = self.store.get("resources", service)
@@ -168,9 +160,7 @@ class ReplayTelemetry:
 
 
 # ── server ───────────────────────────────────────────────────────────────────
-def build_server(
-    backend: TelemetryBackend, settings: MCPSettings, store: FixtureStore | None = None
-) -> FastMCP:
+def build_server(backend: TelemetryBackend, settings: MCPSettings, store: FixtureStore | None = None) -> FastMCP:
     mcp = new_server(
         "telemetry",
         "Read-only metrics, traces and logs for the shop's services. Start with get_service_health, "
@@ -238,9 +228,7 @@ def build_server(
 def create(settings: MCPSettings | None = None) -> FastMCP:
     settings = settings or MCPSettings()
     if settings.mcp_backend == "live":
-        raise NotImplementedError(
-            "the live telemetry backend arrives with the OpenTelemetry Demo integration"
-        )
+        raise NotImplementedError("the live telemetry backend arrives with the OpenTelemetry Demo integration")
     store = FixtureStore("telemetry", settings.fixtures_dir, settings.mcp_scenario)
     return build_server(ReplayTelemetry(store), settings, store)
 
