@@ -902,7 +902,9 @@ if __name__ == "__main__":
 
 #### Record and replay
 
-Every backend call goes through one adapter. In `record` mode it saves (tool, normalised args, response) to `evals/fixtures/<scenario>/`. In `replay` mode it serves those files instead of calling Prometheus, Jaeger or OpenSearch. Unmatched calls return an empty result with `fixture_miss: true`.
+Every tool goes through a backend interface. The replay backend answers from `evals/fixtures/<scenario>/telemetry.json`, looked up by what the tool asks about (a service, a trace id), with a healthy baseline for services the scenario doesn't touch. Anything else returns an empty result with `fixture_miss: true`. The live backend (Prometheus, Jaeger, OpenSearch) plugs in behind the same interface, and a record mode will capture its answers as new fixtures.
+
+The active scenario is switched with `POST /_lab/scenario`, a plain HTTP route on each server in replay mode. It is not an MCP tool, so the agent can never see or call it.
 
 #### How it fails, and what happens
 
@@ -1326,7 +1328,7 @@ Tool responses captured during live runs, replayed by the same MCP servers in CI
 }
 ```
 
-- **Matching:** exact match on tool + normalised args; otherwise the closest recorded call for the same tool if arguments differ only in window size; otherwise empty with `fixture_miss`.
+- **Lookup:** by the tool's subject (service, trace id, change id); services the scenario doesn't mention get a healthy baseline; anything else returns empty with `fixture_miss`. Timestamps are written relative to the scenario start (`now-4m`) so replays always look current.
 - **Limits:** replay cannot show how the real system would react to a new action; that is why nightly live runs still exist.
 
 #### How it fails, and what happens

@@ -1,0 +1,107 @@
+{
+ "synthetic": true,
+ "note": "Hand-written synthetic data shaped like the OpenTelemetry Demo. Re-record from the live demo later. Times are relative to when the scenario starts ('now-4m').",
+ "defaults": {
+  "health": {
+   "rps": 2.0,
+   "rps_1h_ago": 2.1,
+   "error_rate": 0.001,
+   "error_rate_1h_ago": 0.001,
+   "p95_ms": 120,
+   "p95_ms_1h_ago": 118
+  },
+  "top_errors": [],
+  "logs": [],
+  "resources": {
+   "cpu_pct": 11,
+   "cpu_pct_1h_ago": 10,
+   "memory_mb": 210,
+   "memory_mb_1h_ago": 206,
+   "memory_limit_mb": 512,
+   "restarts": 0
+  }
+ },
+ "health": {
+  "email": {
+   "rps": 0.9,
+   "rps_1h_ago": 0.9,
+   "error_rate": 0.0,
+   "error_rate_1h_ago": 0.0,
+   "p95_ms": 340,
+   "p95_ms_1h_ago": 85
+  },
+  "checkout": {
+   "rps": 4.2,
+   "rps_1h_ago": 4.3,
+   "error_rate": 0.004,
+   "error_rate_1h_ago": 0.002,
+   "p95_ms": 610,
+   "p95_ms_1h_ago": 380
+  }
+ },
+ "top_errors": {
+  "email": [
+   {
+    "operation": "POST /send_order_confirmation",
+    "count": 3,
+    "message": "Timeout::Error rendering template",
+    "sample_trace_ids": [
+     "9a1c0e5b77d24f0b8c3e2d1a6f4b8e90"
+    ]
+   }
+  ]
+ },
+ "traces": {
+  "9a1c0e5b77d24f0b8c3e2d1a6f4b8e90": {
+   "root_service": "checkout",
+   "duration_ms": 1890,
+   "spans_total": 22,
+   "spans": [
+    {
+     "service": "checkout",
+     "operation": "oteldemo.CheckoutService/PlaceOrder",
+     "duration_ms": 1890,
+     "status": "ok"
+    },
+    {
+     "service": "email",
+     "operation": "POST /send_order_confirmation",
+     "duration_ms": 1610,
+     "status": "error",
+     "error": "Timeout::Error rendering template"
+    }
+   ]
+  }
+ },
+ "logs": {
+  "email": [
+   {
+    "template": "GC pressure high: heap_live=<*>MB",
+    "level": "warn",
+    "count": 41,
+    "first_seen": "now-55m",
+    "last_seen": "now",
+    "example": "GC pressure high: heap_live=812MB"
+   },
+   {
+    "template": "template cache size=<*> entries",
+    "level": "info",
+    "count": 60,
+    "first_seen": "now-64m",
+    "last_seen": "now",
+    "example": "template cache size=48211 entries"
+   }
+  ]
+ },
+ "resources": {
+  "email": {
+   "cpu_pct": 35,
+   "cpu_pct_1h_ago": 6,
+   "memory_mb": 870,
+   "memory_mb_1h_ago": 190,
+   "memory_limit_mb": 1024,
+   "restarts": 0
+  }
+ },
+ "metrics": {}
+}

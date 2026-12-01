@@ -1,0 +1,67 @@
+{
+ "synthetic": true,
+ "note": "Hand-written synthetic data shaped like the OpenTelemetry Demo. Re-record from the live demo later. Times are relative to when the scenario starts ('now-4m').",
+ "defaults": {
+  "health": {
+   "rps": 2.0,
+   "rps_1h_ago": 2.1,
+   "error_rate": 0.001,
+   "error_rate_1h_ago": 0.001,
+   "p95_ms": 120,
+   "p95_ms_1h_ago": 118
+  },
+  "top_errors": [],
+  "logs": [],
+  "resources": {
+   "cpu_pct": 11,
+   "cpu_pct_1h_ago": 10,
+   "memory_mb": 210,
+   "memory_mb_1h_ago": 206,
+   "memory_limit_mb": 512,
+   "restarts": 0
+  }
+ },
+ "health": {
+  "frontend": {
+   "rps": 160.0,
+   "rps_1h_ago": 40.0,
+   "error_rate": 0.004,
+   "error_rate_1h_ago": 0.003,
+   "p95_ms": 520,
+   "p95_ms_1h_ago": 410
+  },
+  "frontend-proxy": {
+   "rps": 170.0,
+   "rps_1h_ago": 42.0,
+   "error_rate": 0.004,
+   "error_rate_1h_ago": 0.003,
+   "p95_ms": 530,
+   "p95_ms_1h_ago": 420
+  }
+ },
+ "top_errors": {},
+ "traces": {},
+ "logs": {
+  "load-generator": [
+   {
+    "template": "spawning <*> users at rate <*>/s",
+    "level": "info",
+    "count": 1,
+    "first_seen": "now-12m",
+    "last_seen": "now-12m",
+    "example": "spawning 400 users at rate 50/s"
+   }
+  ]
+ },
+ "resources": {
+  "frontend": {
+   "cpu_pct": 78,
+   "cpu_pct_1h_ago": 30,
+   "memory_mb": 420,
+   "memory_mb_1h_ago": 380,
+   "memory_limit_mb": 1024,
+   "restarts": 0
+  }
+ },
+ "metrics": {}
+}

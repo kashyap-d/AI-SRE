@@ -18,7 +18,7 @@ fmt: ## Format code and apply safe lint fixes
 lint: ## Lint, format check and type check
 	$(UV) run ruff check .
 	$(UV) run ruff format --check .
-	$(UV) run mypy app
+	$(UV) run mypy app mcp_servers
 
 test: ## Run the test suite
 	$(UV) run pytest -q
@@ -29,7 +29,10 @@ db-up: ## Start a throwaway Postgres + pgvector in Docker (offline tests)
 db-down: ## Stop and delete the local Docker database
 	docker compose down -v
 
+mcp: ## Run the telemetry (:8101) and changes (:8102) MCP servers; replay mode unless MCP_BACKEND=live
+	$(UV) run python -m mcp_servers.telemetry & $(UV) run python -m mcp_servers.changes; wait
+
 migrate: ## Apply database migrations (DATABASE_SESSION_URL or DATABASE_URL)
 	$(UV) run python -m app.db
 
-.PHONY: help dev run fmt lint test db-up db-down migrate
+.PHONY: help dev run fmt lint test db-up db-down migrate mcp

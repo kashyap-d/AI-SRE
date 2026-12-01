@@ -1,0 +1,33 @@
+{
+ "synthetic": true,
+ "note": "Hand-written synthetic data shaped like the OpenTelemetry Demo. Re-record from the live demo later. Times are relative to when the scenario starts ('now-4m').",
+ "changes": [
+  {
+   "id": "chg_0192",
+   "service": "payment",
+   "kind": "deploy",
+   "version": "2.4.1",
+   "summary": "Switch card processor client to v3 SDK",
+   "actor": "ci-bot",
+   "at": "now-4m"
+  },
+  {
+   "id": "chg_0188",
+   "service": "frontend",
+   "kind": "deploy",
+   "version": "5.2.0",
+   "summary": "Update product page layout",
+   "actor": "ci-bot",
+   "at": "now-40m"
+  },
+  {
+   "id": "chg_0175",
+   "service": "recommendation",
+   "kind": "config",
+   "version": null,
+   "summary": "Raise cache TTL to 10 minutes",
+   "actor": "maria",
+   "at": "now-3h"
+  }
+ ]
+}

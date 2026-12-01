@@ -1,0 +1,24 @@
+{
+ "synthetic": true,
+ "note": "Hand-written synthetic data shaped like the OpenTelemetry Demo. Re-record from the live demo later. Times are relative to when the scenario starts ('now-4m').",
+ "changes": [
+  {
+   "id": "chg_0201",
+   "service": "email",
+   "kind": "deploy",
+   "version": "1.9.0",
+   "summary": "Cache rendered confirmation templates in memory",
+   "actor": "ci-bot",
+   "at": "now-65m"
+  },
+  {
+   "id": "chg_0199",
+   "service": "ad",
+   "kind": "config",
+   "version": null,
+   "summary": "Rotate ad campaign set",
+   "actor": "sam",
+   "at": "now-90m"
+  }
+ ]
+}

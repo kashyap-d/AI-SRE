@@ -1,0 +1,156 @@
+{
+ "synthetic": true,
+ "note": "Hand-written synthetic data shaped like the OpenTelemetry Demo. Re-record from the live demo later. Times are relative to when the scenario starts ('now-4m').",
+ "defaults": {
+  "health": {
+   "rps": 2.0,
+   "rps_1h_ago": 2.1,
+   "error_rate": 0.001,
+   "error_rate_1h_ago": 0.001,
+   "p95_ms": 120,
+   "p95_ms_1h_ago": 118
+  },
+  "top_errors": [],
+  "logs": [],
+  "resources": {
+   "cpu_pct": 11,
+   "cpu_pct_1h_ago": 10,
+   "memory_mb": 210,
+   "memory_mb_1h_ago": 206,
+   "memory_limit_mb": 512,
+   "restarts": 0
+  }
+ },
+ "health": {
+  "checkout": {
+   "rps": 4.1,
+   "rps_1h_ago": 4.3,
+   "error_rate": 0.27,
+   "error_rate_1h_ago": 0.002,
+   "p95_ms": 412,
+   "p95_ms_1h_ago": 380
+  },
+  "payment": {
+   "rps": 4.0,
+   "rps_1h_ago": 4.2,
+   "error_rate": 0.51,
+   "error_rate_1h_ago": 0.001,
+   "p95_ms": 95,
+   "p95_ms_1h_ago": 90
+  },
+  "frontend": {
+   "rps": 38.0,
+   "rps_1h_ago": 40.2,
+   "error_rate": 0.06,
+   "error_rate_1h_ago": 0.003,
+   "p95_ms": 640,
+   "p95_ms_1h_ago": 590
+  }
+ },
+ "top_errors": {
+  "checkout": [
+   {
+    "operation": "oteldemo.CheckoutService/PlaceOrder",
+    "count": 66,
+    "message": "failed to charge card: rpc error: code = Unknown desc = charge failed",
+    "sample_trace_ids": [
+     "4bf92f3577b34da6a3ce929d0e0e4736"
+    ]
+   }
+  ],
+  "payment": [
+   {
+    "operation": "oteldemo.PaymentService/Charge",
+    "count": 128,
+    "message": "charge failed: card processor client v3: invalid token",
+    "sample_trace_ids": [
+     "4bf92f3577b34da6a3ce929d0e0e4736"
+    ]
+   }
+  ],
+  "frontend": [
+   {
+    "operation": "POST /api/checkout",
+    "count": 66,
+    "message": "500 Internal Server Error",
+    "sample_trace_ids": [
+     "4bf92f3577b34da6a3ce929d0e0e4736"
+    ]
+   }
+  ]
+ },
+ "traces": {
+  "4bf92f3577b34da6a3ce929d0e0e4736": {
+   "root_service": "frontend",
+   "duration_ms": 431,
+   "spans_total": 38,
+   "spans": [
+    {
+     "service": "frontend",
+     "operation": "POST /api/checkout",
+     "duration_ms": 431,
+     "status": "error",
+     "error": "500"
+    },
+    {
+     "service": "checkout",
+     "operation": "oteldemo.CheckoutService/PlaceOrder",
+     "duration_ms": 402,
+     "status": "error",
+     "error": "failed to charge card"
+    },
+    {
+     "service": "payment",
+     "operation": "oteldemo.PaymentService/Charge",
+     "duration_ms": 12,
+     "status": "error",
+     "error": "charge failed: card processor client v3: invalid token"
+    },
+    {
+     "service": "cart",
+     "operation": "oteldemo.CartService/GetCart",
+     "duration_ms": 8,
+     "status": "ok"
+    },
+    {
+     "service": "currency",
+     "operation": "oteldemo.CurrencyService/Convert",
+     "duration_ms": 3,
+     "status": "ok"
+    }
+   ]
+  }
+ },
+ "logs": {
+  "payment": [
+   {
+    "template": "charge failed: card processor client v3: <*>",
+    "level": "error",
+    "count": 128,
+    "first_seen": "now-4m",
+    "last_seen": "now",
+    "example": "charge failed: card processor client v3: invalid token (request_id=9f2c71)"
+   },
+   {
+    "template": "card processor client initialised version=<*>",
+    "level": "info",
+    "count": 2,
+    "first_seen": "now-4m",
+    "last_seen": "now-4m",
+    "example": "card processor client initialised version=3.0.1"
+   }
+  ],
+  "checkout": [
+   {
+    "template": "failed to charge card: <*>",
+    "level": "error",
+    "count": 66,
+    "first_seen": "now-4m",
+    "last_seen": "now",
+    "example": "failed to charge card: rpc error: code = Unknown desc = charge failed (order 7d1e)"
+   }
+  ]
+ },
+ "resources": {},
+ "metrics": {}
+}
