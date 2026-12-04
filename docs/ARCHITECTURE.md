@@ -611,6 +611,8 @@ async def await_approval(state: IncidentState) -> dict:
 - `execute` has no model call. It sends the approved tool and arguments verbatim, plus the `approval_id`.
 - `verify` → `investigate` happens at most once; a second failure ends in an escalation report.
 - Every model output is parsed into a Pydantic model; one retry with the validation error, then escalate.
+- The approval id is derived from the incident and the exact proposed call (UUIDv5), so when `await_approval` re-runs on resume it finds the same approval instead of opening a second one.
+- The investigate conversation is stored verbatim, including the provider's hidden fields: Gemini 3 rejects tool-call follow-ups that drop its thought signatures.
 - `RootCause.evidence_ids` must all exist in `state.evidence`, so a hypothesis cannot cite evidence it never saw.
 
 #### How it fails, and what happens
@@ -740,6 +742,7 @@ async def complete(tier: str, messages, *, incident_id: str, node: str, **kw):
 - **Prompt caching:** the long, stable parts (system prompt, tool definitions, runbook context) go first so providers that support caching can reuse them across the investigate loop.
 - **Temperature 0** for structured steps; evals still repeat runs because outputs are not perfectly deterministic.
 - **Free-tier reality (measured Dec 2026):** Flash-Lite answered reliably; Flash was often overloaded (503); Pro had no free quota (429). Retries and fallback turned an overloaded reasoning model into a slower answer from the fallback instead of a failed incident.
+- **Circuit breaker and constrained output (measured):** a model that fails is skipped for 60 s (`allowed_fails=1`, `cooldown_time=60`), and structured steps send the JSON Schema as `response_format` so the model can only produce allowed values. Together they turned the first end-to-end run (15+ minutes, then a failed diagnosis) into 88 seconds from alert to a correct approval request.
 - **Portability details:** unsupported settings are dropped per provider (`drop_params`; Gemini 3.x rejects `temperature` on its native API); Gemini can run over its OpenAI-compatible endpoint when the key is injected by a network proxy as a Bearer token; costs come from LiteLLM's price list and are stored with 6 decimal places.
 
 #### How it fails, and what happens
@@ -844,7 +847,7 @@ client = MultiServerMCPClient({
 })
 tools = await client.get_tools()
 
-READ_TOOLS = [t for t in tools if t.metadata.get("annotations", {}).get("readOnlyHint")]
+READ_TOOLS = [t for t in tools if (t.metadata or {}).get("readOnlyHint") is True]  # annotations land in metadata
 ACTION_TOOLS = {t.name: t for t in tools if t.name in {"rollback_change", "restart_service"}}
 ```
 

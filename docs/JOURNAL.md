@@ -2,6 +2,13 @@
 
 Notable decisions and challenges, newest first. Kept short on purpose.
 
+## First real agent run: 15 minutes and a failure, then 88 seconds
+The first end-to-end run investigated well (6 sensible tool calls) but took 15+ minutes and then failed: the overloaded
+reasoning model made each call wait 90-186 s in retries, and the diagnosis step answered a category that isn't allowed
+("deploy...") twice, so the run safely escalated. **Fixes:** a circuit breaker (skip a failing model for 60 s and go
+straight to the fallback) and constrained output (send the JSON Schema as `response_format`, so only valid values can be
+produced). Same scenario afterwards: 88 seconds to a correct rollback proposal, about $0.01 for the whole incident.
+
 ## The reranker made search worse
 We planned hybrid search plus a cross-encoder reranker, the textbook RAG pipeline. Measured on 30 labelled queries
 (8 deliberately hard), plain vector search was already as good as anything (recall@5 0.97, MRR 0.92). The reranker added

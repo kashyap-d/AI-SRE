@@ -33,6 +33,12 @@ class Settings(BaseSettings):
     gemini_transport: Literal["native", "openai_compat"] = "native"
     gemini_api_key: SecretStr | None = None
 
+    # Which agent runs incidents: "stub" (fixed script, no models) or "langgraph" (the real agent).
+    agent_mode: Literal["stub", "langgraph"] = "stub"
+    max_tool_calls: int = Field(8, ge=1, le=30)
+    telemetry_mcp_url: str = "http://127.0.0.1:8101/mcp"
+    changes_mcp_url: str = "http://127.0.0.1:8102/mcp"
+
     # Spend controls (USD).
     incident_budget_usd: float = Field(0.50, gt=0)
     daily_spend_cap_usd: float = Field(5.0, gt=0)

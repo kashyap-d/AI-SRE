@@ -4,7 +4,7 @@ import asyncio
 import json
 import logging
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 from typing import Annotated
 from uuid import UUID
 
@@ -17,7 +17,7 @@ from app import incidents
 from app.db import create_pool
 from app.events import Broker, EventLog
 from app.models import AMWebhook, DecisionIn, Event, Incident, WebhookResult
-from app.runs import RunManager, StubAgent
+from app.runs import Agent, RunManager, StubAgent
 from app.settings import Settings, get_settings
 
 log = logging.getLogger(__name__)
@@ -37,7 +37,15 @@ def create_app(settings: Settings | None = None, *, step_delay: float = 0.4) -> 
         pool = await create_pool(settings.database_url.get_secret_value())
         broker = Broker()
         events = EventLog(pool, broker)
-        runs = RunManager(StubAgent(pool, events, step_delay=step_delay), events)
+        stack = AsyncExitStack()
+        agent: Agent
+        if settings.agent_mode == "langgraph":
+            from agent.runtime import langgraph_agent  # imported lazily: heavy, and needs MCP servers running
+
+            agent = await stack.enter_async_context(langgraph_agent(settings, pool, events))
+        else:
+            agent = StubAgent(pool, events, step_delay=step_delay)
+        runs = RunManager(agent, events)
         api.state.pool, api.state.events, api.state.runs = pool, events, runs
         # Recovery: runs that were mid-investigation when the process stopped start again.
         # (The stub restarts from the top; the real agent will resume from its last checkpoint.)
@@ -47,6 +55,7 @@ def create_app(settings: Settings | None = None, *, step_delay: float = 0.4) -> 
             yield
         finally:
             await runs.shutdown()
+            await stack.aclose()
             await pool.close()
 
     api = FastAPI(title="OnCall Copilot", version="0.1.0", lifespan=lifespan)
@@ -76,7 +85,7 @@ def create_app(settings: Settings | None = None, *, step_delay: float = 0.4) -> 
             await pool_of(request).fetchval("SELECT 1")
         except (OSError, asyncpg.PostgresError) as exc:
             raise HTTPException(503, f"database unavailable: {type(exc).__name__}") from exc
-        return {"status": "ok", "mode": settings.app_mode}
+        return {"status": "ok", "mode": settings.app_mode, "agent": settings.agent_mode}
 
     @api.post("/webhooks/alertmanager", dependencies=[Auth])
     async def alertmanager_webhook(body: AMWebhook, request: Request) -> list[WebhookResult]:

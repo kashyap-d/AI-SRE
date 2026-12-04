@@ -32,6 +32,7 @@ from llm.tracing import Tracer, make_tracer
 
 Tier = Literal["fast", "reasoning"]
 T = TypeVar("T", bound=BaseModel)
+COOLDOWN_SECONDS = 60
 GEMINI_OPENAI_COMPAT = "https://generativelanguage.googleapis.com/v1beta/openai/"
 litellm.suppress_debug_info = True
 # Providers differ in which settings they accept (Gemini 3.x on the native API rejects `temperature`).
@@ -58,6 +59,13 @@ class Deployment:
 
 
 @dataclass(frozen=True)
+class ToolCall:
+    id: str
+    name: str
+    arguments: dict[str, Any]
+
+
+@dataclass(frozen=True)
 class LLMResult:
     text: str
     tier: Tier
@@ -67,6 +75,10 @@ class LLMResult:
     output_tokens: int
     cost_usd: float
     latency_ms: int
+    tool_calls: tuple[ToolCall, ...] = ()
+    # The assistant message exactly as returned. Pass it back unchanged in the next turn: Gemini 3 attaches
+    # "thought signatures" to tool calls (in `extra_content`) and rejects follow-ups that drop them.
+    message: dict[str, Any] | None = None
 
 
 def cost_of(model: str, input_tokens: int, output_tokens: int) -> float:
@@ -99,7 +111,7 @@ def deployments_from(settings: Settings) -> list[Deployment]:
 
 
 def build_router(
-    deployments: list[Deployment], settings: Settings, *, num_retries: int = 2, **router_kw: Any
+    deployments: list[Deployment], settings: Settings, *, num_retries: int = 1, **router_kw: Any
 ) -> Router:
     model_list = [
         {
@@ -110,10 +122,26 @@ def build_router(
         for d in deployments
     ]
     fallbacks = [{d.tier: [f"{d.tier}-fallback"]} for d in deployments if d.fallback]
+    # Circuit breaker: a model that fails is skipped for COOLDOWN_SECONDS and calls go straight to the fallback.
+    # Measured on the free tier: without it each call to an overloaded model spent 90-186 s in retries first.
     router: Router = Router(
-        model_list=model_list, fallbacks=fallbacks, num_retries=num_retries, timeout=90, **router_kw
+        model_list=model_list,
+        fallbacks=fallbacks,
+        num_retries=num_retries,
+        timeout=90,
+        allowed_fails=1,
+        cooldown_time=COOLDOWN_SECONDS,
+        **router_kw,
     )
     return router
+
+
+def _json_args(raw: str | None) -> dict[str, Any]:
+    try:
+        parsed = json.loads(raw or "{}")
+    except json.JSONDecodeError:
+        return {"_unparseable": raw}
+    return parsed if isinstance(parsed, dict) else {"_value": parsed}
 
 
 _FENCE = re.compile(r"^```(?:json)?\s*|\s*```$", re.M)
@@ -177,9 +205,14 @@ class LLMGateway:
             used = self.deployments.get(str(resp._hidden_params.get("model_id", "")), primary)
             usage = resp.usage
             cost = cost_of(used.model, usage.prompt_tokens, usage.completion_tokens)
-            text = resp.choices[0].message.content or ""
+            msg = resp.choices[0].message
+            text = msg.content or ""
+            calls = tuple(
+                ToolCall(tc.id, tc.function.name or "", _json_args(tc.function.arguments))
+                for tc in (msg.tool_calls or [])
+            )
             gen.update(
-                output=text,
+                output=text or [{"tool": c.name, "arguments": c.arguments} for c in calls],
                 model=used.model,
                 usage_details={"input": usage.prompt_tokens, "output": usage.completion_tokens},
                 cost_details={"total": cost},
@@ -196,6 +229,8 @@ class LLMGateway:
             usage.completion_tokens,
             cost,
             latency_ms,
+            tool_calls=calls,
+            message=msg.model_dump(exclude_none=True),
         )
 
     async def complete_structured(
@@ -207,9 +242,16 @@ class LLMGateway:
             + json.dumps(schema.model_json_schema())
         )
         convo = [{"role": "system", "content": instruction}, *messages]
+        # Constrained decoding: the provider may only produce output that fits the schema (enums included). The
+        # schema also stays in the prompt for providers that ignore response_format (drop_params removes it).
+        # Measured: with only json_object mode, Gemini once answered category "deploy..." twice and the run failed.
+        response_format = {
+            "type": "json_schema",
+            "json_schema": {"name": schema.__name__, "schema": schema.model_json_schema(), "strict": True},
+        }
         results: list[LLMResult] = []
         for attempt in range(2):
-            result = await self.complete(tier, convo, response_format={"type": "json_object"}, **kw)
+            result = await self.complete(tier, convo, response_format=response_format, **kw)
             results.append(result)
             try:
                 return schema.model_validate(parse_json(result.text)), results

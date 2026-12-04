@@ -18,7 +18,7 @@ fmt: ## Format code and apply safe lint fixes
 lint: ## Lint, format check and type check
 	$(UV) run ruff check .
 	$(UV) run ruff format --check .
-	$(UV) run mypy app mcp_servers rag evals llm
+	$(UV) run mypy app mcp_servers rag evals llm agent
 
 test: ## Run the test suite
 	$(UV) run pytest -q

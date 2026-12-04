@@ -241,3 +241,27 @@ async def test_unknown_host_header_is_rejected() -> None:
     finally:
         server.should_exit = True
         await task
+
+
+async def test_agent_toolbox_offers_only_read_only_tools_over_http() -> None:
+    """The agent's real toolbox against real servers: discovery, read-only filtering, compact results."""
+    from agent.tools import MCPToolbox
+
+    tel_port, chg_port = free_port(), free_port()
+    tel, tel_task = await serve_in_background(create_telemetry(settings()), tel_port)
+    chg, chg_task = await serve_in_background(create_replay(settings()), chg_port)
+    try:
+        box = await MCPToolbox(
+            {"telemetry": f"http://127.0.0.1:{tel_port}/mcp", "changes": f"http://127.0.0.1:{chg_port}/mcp"}
+        ).connect()
+        names = {spec["function"]["name"] for spec in box.specs()}
+        assert names == TELEMETRY_TOOLS | {"list_changes", "get_change"}
+        text, is_error = await box.call("list_changes", {})
+        assert not is_error and "chg_0192" in text and "\n  " not in text, "results are compact one-line JSON"
+        text, is_error = await box.call("restart_service", {"service": "payment"})
+        assert is_error and "not permitted" in text
+    finally:
+        for server in (tel, chg):
+            server.should_exit = True
+        await tel_task
+        await chg_task

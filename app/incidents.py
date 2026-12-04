@@ -14,7 +14,7 @@ from app.models import AMAlert, Approval, Incident, IncidentStatus
 APPROVAL_TTL = timedelta(minutes=30)
 
 _INCIDENT_COLS = (
-    "id, fingerprint, service, severity, status, alert, root_cause, proposal, "
+    "id, fingerprint, service, severity, status, alert, root_cause, proposal, report, "
     "cost_usd::float8 AS cost_usd, created_at, updated_at"
 )
 _APPROVAL_COLS = "id, incident_id, tool, args, risk, status, decided_by, reason, expires_at"
@@ -70,7 +70,7 @@ async def list_recent(pool: asyncpg.Pool, limit: int = 50) -> list[Incident]:
 
 
 async def update(pool: asyncpg.Pool, incident_id: UUID, *, status: IncidentStatus | None = None, **fields: Any) -> None:
-    allowed = {"root_cause", "proposal"}
+    allowed = {"root_cause", "proposal", "report"}
     if unknown := set(fields) - allowed:
         raise ValueError(f"cannot update {unknown}")
     sets: list[str] = ["updated_at = now()"]
@@ -110,6 +110,29 @@ async def ensure_pending_approval(
         datetime.now(UTC) + APPROVAL_TTL,
     )
     return approval_id  # type: ignore[no-any-return]
+
+
+async def ensure_approval(
+    pool: asyncpg.Pool, approval_id: UUID, incident_id: UUID, tool: str, args: dict[str, Any], risk: str
+) -> str:
+    """Create the approval with a caller-chosen id if it doesn't exist yet; return its current status.
+
+    The agent derives the id from the incident and the exact proposed call, so when its approval step re-runs
+    after a resume it finds the same approval (now approved or rejected) instead of opening a new one.
+    """
+    await pool.execute(
+        "INSERT INTO approvals (id, incident_id, tool, args, args_hash, risk, expires_at) "
+        "VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (id) DO NOTHING",
+        approval_id,
+        incident_id,
+        tool,
+        args,
+        stable_hash(args),
+        risk,
+        datetime.now(UTC) + APPROVAL_TTL,
+    )
+    status: str = await pool.fetchval("SELECT status FROM approvals WHERE id = $1", approval_id)
+    return status
 
 
 async def decide(

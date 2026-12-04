@@ -16,6 +16,9 @@ dependencies = [
     "fastembed>=0.9.1",
     "litellm>=1.111.1",
     "langfuse>=5.2.0",
+    "langgraph>=1.2.25",
+    "langgraph-checkpoint-postgres>=3.2.1",
+    "psycopg[binary,pool]>=3.3.9",
 ]
 
 [dependency-groups]

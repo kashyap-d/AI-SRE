@@ -58,6 +58,7 @@ class Incident(BaseModel):
     alert: dict[str, Any]
     root_cause: dict[str, Any] | None = None
     proposal: dict[str, Any] | None = None
+    report: dict[str, Any] | None = None
     cost_usd: float
     created_at: datetime
     updated_at: datetime

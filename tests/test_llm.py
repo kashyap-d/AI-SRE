@@ -151,7 +151,8 @@ async def test_structured_output_retries_once_with_the_error() -> None:
     assert triage == Triage(service="checkout", is_noise=False) and len(results) == 2
     retry_messages = router.calls[1]["messages"]
     assert "not valid" in retry_messages[-1]["content"], "the second attempt shows the model its mistake"
-    assert router.calls[0]["response_format"] == {"type": "json_object"}
+    rf = router.calls[0]["response_format"]
+    assert rf["type"] == "json_schema" and rf["json_schema"]["name"] == "Triage", "constrained decoding is requested"
 
 
 async def test_structured_output_gives_up_after_one_retry() -> None:
@@ -201,3 +202,8 @@ async def test_real_model_smoke() -> None:
     )
     assert triage.service == "checkout" and results[-1].cost_usd > 0
     gw.flush()
+
+
+def test_router_has_a_circuit_breaker() -> None:
+    router = build_router(deployments_from(settings()), settings())
+    assert router.cooldown_time == 60 and router.allowed_fails == 1
