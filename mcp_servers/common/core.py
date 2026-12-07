@@ -99,6 +99,7 @@ class FixtureStore:
         self.scenario: str | None = None
         self.anchor = datetime.now(UTC)
         self._data: dict[str, Any] = {}
+        self.applied: list[str] = []
         if scenario:
             self.set_scenario(scenario)
 
@@ -112,6 +113,17 @@ class FixtureStore:
         self._data = json.loads(path.read_text())
         self.scenario = scenario
         self.anchor = datetime.now(UTC)  # replayed timestamps are relative to when the scenario started
+        self.applied = []
+
+    def apply(self, action: str) -> bool:
+        """Record a remediation applied in replay mode, e.g. "rollback_change:chg_0192".
+
+        Fixtures may define `after.<action>` overlays: how the system looks once that action has taken effect.
+        Returns whether this scenario has an overlay for it (a wrong fix has none, so nothing improves).
+        """
+        self._require_scenario()
+        self.applied.append(action)
+        return action in (self._data.get("after") or {})
 
     @property
     def synthetic(self) -> bool:
@@ -126,6 +138,10 @@ class FixtureStore:
         """Look up `key` in `section`. Returns (value, from_defaults); value is None on a miss."""
         self._require_scenario()
         found = (self._data.get(section) or {}).get(key)
+        for action in self.applied:  # overlays of applied fixes, later ones win
+            overlay = ((self._data.get("after") or {}).get(action) or {}).get(section, {}).get(key)
+            if overlay is not None:
+                found = {**found, **overlay} if isinstance(found, dict) and isinstance(overlay, dict) else overlay
         if found is not None:
             return resolve_times(found, self.anchor), False
         default = (self._data.get("defaults") or {}).get(section)

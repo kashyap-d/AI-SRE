@@ -23,7 +23,8 @@ from llm.gateway import LLMResult, LLMUnavailable, ToolCall
 pytestmark = pytest.mark.db
 
 CHANGES = {"changes": [{"id": "chg_0192", "service": "payment", "kind": "deploy", "summary": "Switch SDK"}]}
-HEALTH = {"service": "checkout", "error_rate": 0.27, "error_rate_1h_ago": 0.002}
+HEALTH = {"service": "checkout", "error_rate": 0.27, "error_rate_1h_ago": 0.002, "p95_ms": 412, "p95_ms_1h_ago": 380}
+HEALTHY = HEALTH | {"error_rate": 0.003, "p95_ms": 390}
 
 
 def res(text: str = "", calls: tuple[ToolCall, ...] = ()) -> LLMResult:
@@ -64,13 +65,16 @@ class ScriptedLLM:
 class FakeTools:
     def __init__(self) -> None:
         self.calls: list[tuple[str, dict[str, Any]]] = []
+        self.fixed = False  # set by FixingRemediator: health reads normal afterwards
 
     def specs(self) -> list[dict[str, Any]]:
         return [{"type": "function", "function": {"name": "get_service_health", "parameters": {}}}]
 
     async def call(self, name: str, args: dict[str, Any]) -> tuple[str, bool]:
         self.calls.append((name, args))
-        return json.dumps(CHANGES if name == "list_changes" else HEALTH), False
+        if name == "list_changes":
+            return json.dumps(CHANGES), False
+        return json.dumps(HEALTHY if self.fixed else HEALTH), False
 
 
 TRIAGE = {"service": "checkout", "symptom": "error rate 27%", "severity": "sev2", "is_noise": False}
@@ -112,9 +116,10 @@ async def new_incident(pool: asyncpg.Pool) -> uuid.UUID:
 
 
 def make_agent(
-    env: dict[str, Any], llm: ScriptedLLM, tools: FakeTools | None = None, max_tools: int = 8
+    env: dict[str, Any], llm: ScriptedLLM, tools: FakeTools | None = None, max_tools: int = 8, remediator: Any = None
 ) -> LangGraphAgent:
-    ctx = Ctx(env["pool"], env["events"], llm, tools or FakeTools(), _Remediator(), max_tools, index_reports=False)  # type: ignore[arg-type]
+    ctx = Ctx(env["pool"], env["events"], llm, tools or FakeTools(), remediator or _Remediator(), max_tools,  # type: ignore[arg-type]
+              index_reports=False, verify_attempts=2, verify_interval_s=0)  # fmt: skip
     return LangGraphAgent(build_graph(env["saver"]), ctx)
 
 
@@ -238,3 +243,63 @@ async def test_model_outage_escalates_with_the_reason(env: dict[str, Any]) -> No
     inc = await incidents.get(pool, iid)
     assert inc and inc.status == "escalated"
     assert (await event_types(pool, iid))[-1] == "run_failed"
+
+
+class FixingRemediator(_Remediator):
+    """Like the replayed remediation server: the action is applied and, if it's the right one, health recovers."""
+
+    def __init__(self, tools: FakeTools, works: bool = True, ok: bool = True) -> None:
+        super().__init__()
+        self.tools, self.works, self.ok = tools, works, ok
+
+    async def execute(self, tool: str, args: dict[str, str], approval_id: str) -> dict[str, Any]:
+        self.calls.append((tool, args, approval_id))
+        if not self.ok:
+            return {"ok": False, "detail": "refused: approval does not match this exact call"}
+        self.tools.fixed = self.works
+        return {"ok": True, "replayed": True, "detail": f"replay: {tool} applied"}
+
+
+async def finish(env: dict[str, Any], agent: LangGraphAgent) -> uuid.UUID:
+    iid = await new_incident(env["pool"])
+    await agent.start(iid)
+    await agent.resume(iid, await approve(env["pool"], iid))
+    return iid
+
+
+async def test_verified_fix_resolves_the_incident(env: dict[str, Any]) -> None:
+    tools = FakeTools()
+    agent = make_agent(env, ScriptedLLM(happy_script()), tools, remediator=FixingRemediator(tools))
+    iid = await finish(env, agent)
+    inc = await incidents.get(env["pool"], iid)
+    assert inc and inc.status == "resolved"
+    last = await env["pool"].fetchval(
+        "SELECT payload FROM incident_events WHERE incident_id=$1 ORDER BY seq DESC LIMIT 1", iid
+    )
+    assert last["outcome"] == "resolved_in_replay", "the report says the fix happened in replay, not production"
+
+
+async def test_fix_that_does_not_work_triggers_one_reinvestigation_then_escalates(env: dict[str, Any]) -> None:
+    tools = FakeTools()
+    fixer = FixingRemediator(tools, works=False)
+    script = happy_script(
+        investigate=[*TOOLS_THEN_DONE, res("rollback did not help; still pointing at chg_0192 (ev_1)")],
+        hypothesize=[ROOT, ROOT],
+        propose_fix=[ROLLBACK, ROLLBACK],  # the model proposes the same failed fix again
+    )
+    iid = await finish(env, make_agent(env, ScriptedLLM(script), tools, remediator=fixer))
+    inc = await incidents.get(env["pool"], iid)
+    assert inc and inc.status == "escalated"
+    assert inc.proposal and "already approved, executed and did not fix" in inc.proposal["rationale"]
+    assert len(fixer.calls) == 1, "a failed fix is never retried automatically"
+
+
+async def test_refused_action_escalates_without_verification(env: dict[str, Any]) -> None:
+    tools = FakeTools()
+    iid = await finish(
+        env, make_agent(env, ScriptedLLM(happy_script()), tools, remediator=FixingRemediator(tools, ok=False))
+    )
+    inc = await incidents.get(env["pool"], iid)
+    assert inc and inc.status == "escalated"
+    health_checks = [c for c in tools.calls if c[0] == "get_service_health"]
+    assert len(health_checks) == 1, "only the investigation's check; no verification of an action that didn't run"

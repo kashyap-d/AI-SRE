@@ -38,6 +38,10 @@ class Settings(BaseSettings):
     max_tool_calls: int = Field(8, ge=1, le=30)
     telemetry_mcp_url: str = "http://127.0.0.1:8101/mcp"
     changes_mcp_url: str = "http://127.0.0.1:8102/mcp"
+    remediation_mcp_url: str = "http://127.0.0.1:8103/mcp"
+    # After a fix: how many health checks, how far apart. Live metrics need a minute or two; replay can use 0.
+    verify_attempts: int = Field(6, ge=1, le=30)
+    verify_interval_s: float = Field(20.0, ge=0)
 
     # Spend controls (USD).
     incident_budget_usd: float = Field(0.50, gt=0)

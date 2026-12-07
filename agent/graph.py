@@ -9,6 +9,7 @@ can pause for a person for as long as needed and survive restarts. Steps report 
 Rules that matter for safety are enforced in code after the model answers, not just asked for in prompts.
 """
 
+import asyncio
 import json
 import operator
 import uuid
@@ -25,6 +26,7 @@ from langgraph.runtime import Runtime
 from langgraph.types import Command, interrupt
 
 from agent import prompts
+from agent.remediation import health_ok, memory_ok
 from agent.schemas import ApprovalDecision, IncidentReport, RemediationProposal, RootCause, Triage
 from agent.tools import Toolbox, wrap_untrusted
 from app import incidents
@@ -55,6 +57,7 @@ class State(TypedDict, total=False):
     decision: dict[str, Any]
     action_result: dict[str, Any]
     verification: dict[str, Any]
+    failed_actions: Annotated[list[str], operator.add]  # "tool:args" of approved fixes that did not work
     report: dict[str, Any]
 
 
@@ -79,6 +82,9 @@ class Ctx:
     remediator: Remediator
     max_tool_calls: int = 8
     index_reports: bool = True
+    verify_attempts: int = 6
+    verify_interval_s: float = 20.0  # live: metrics need a minute or two to reflect a fix; replay: set to 0
+    verify_window: str = "2m"
 
 
 # ── helpers ──────────────────────────────────────────────────────────────────
@@ -233,8 +239,15 @@ async def hypothesize(state: State, runtime: Runtime[Ctx]) -> dict[str, Any]:
     return {"hypothesis": hypothesis}
 
 
+def action_key(tool: str | None, args: dict[str, str]) -> str:
+    return f"{tool}:{incidents.stable_hash(args)}"
+
+
 def enforce_policy(
-    p: RemediationProposal, hypothesis: dict[str, Any], evidence: list[dict[str, Any]]
+    p: RemediationProposal,
+    hypothesis: dict[str, Any],
+    evidence: list[dict[str, Any]],
+    failed_actions: list[str] | None = None,
 ) -> RemediationProposal:
     """Code-level rules the model's proposal must satisfy; violations become an escalation, never an action."""
 
@@ -246,6 +259,8 @@ def enforce_policy(
         return p
     if p.tool is None:
         return escalate("action proposed without a tool")
+    if action_key(p.tool, p.args) in (failed_actions or []):
+        return escalate("this exact action was already approved, executed and did not fix the problem")
     if hypothesis.get("confidence", 0) < MIN_CONFIDENCE_TO_ACT:
         return escalate(f"confidence {hypothesis.get('confidence')} is below {MIN_CONFIDENCE_TO_ACT}")
     if p.tool == "rollback_change":
@@ -274,7 +289,7 @@ async def propose_fix(state: State, runtime: Runtime[Ctx]) -> dict[str, Any]:
         incident_id=_iid(state), node="propose_fix", prompt_version=version,
     )  # fmt: skip
     await _llm_events(ctx, state, "propose_fix", calls)
-    checked = enforce_policy(proposal, state["hypothesis"], state.get("evidence", []))
+    checked = enforce_policy(proposal, state["hypothesis"], state.get("evidence", []), state.get("failed_actions"))
     if checked is not proposal and checked.kind != proposal.kind:
         await _emit(ctx, state, "guardrail", "propose_fix", rule="proposal_policy", detail=checked.rationale[:300])
     await incidents.update(ctx.pool, _iid(state), proposal=checked.model_dump())
@@ -313,14 +328,60 @@ async def execute(state: State, runtime: Runtime[Ctx]) -> dict[str, Any]:
 
 
 async def verify(state: State, runtime: Runtime[Ctx]) -> dict[str, Any]:
+    """Poll the alerting service's health (and memory, for leaks) until it is normal or attempts run out.
+
+    Pure code, no model: whether a fix worked must not depend on a model's opinion.
+    """
     ctx = runtime.context
     await _emit(ctx, state, "node_started", "verify")
-    if state.get("action_result", {}).get("simulated"):
-        verification = {"healthy": None, "skipped": True, "note": "action was simulated; verification arrives in M8"}
-    else:  # milestone 8: poll health until the expected effect is observed
-        verification = {"healthy": None, "skipped": True, "note": "verification not implemented yet"}
+    result = state.get("action_result", {})
+    if not result.get("ok"):
+        verification: dict[str, Any] = {"healthy": None, "skipped": True, "note": "the action did not run"}
+    elif result.get("simulated"):
+        verification = {"healthy": None, "skipped": True, "note": "the action was simulated"}
+    else:
+        verification = await _poll_health(ctx, state)
     await _emit(ctx, state, "node_finished", "verify", output=verification)
-    return {"verification": verification}
+    update: dict[str, Any] = {"verification": verification}
+    if verification.get("healthy") is False:
+        p = state["proposal"]
+        update["failed_actions"] = [action_key(p["tool"], p["args"])]
+        if state.get("investigate_rounds", 0) < 1:  # one more look, with a few more tool calls
+            update["verification"] = verification | {"reinvestigate": True}
+            update |= {
+                "investigate_rounds": state.get("investigate_rounds", 0) + 1,
+                "tool_calls_used": max(0, state.get("tool_calls_used", 0) - 4),
+                "messages": [{"role": "user", "content": (
+                    f"The approved action {p['tool']}({json.dumps(p['args'])}) ran but did not fix the problem: "
+                    f"{verification['note']}. Investigate again from here; you have up to 4 more tool calls."
+                )}],
+            }  # fmt: skip
+    return update
+
+
+async def _poll_health(ctx: Ctx, state: State) -> dict[str, Any]:
+    service = state["triage"]["service"]
+    leak_service = (
+        state.get("hypothesis", {}).get("service")
+        if state.get("hypothesis", {}).get("category") == "memory_leak"
+        else None
+    )
+    checks: list[str] = []
+    for attempt in range(1, ctx.verify_attempts + 1):
+        text, err = await ctx.tools.call("get_service_health", {"service": service, "window": ctx.verify_window})
+        ok, why = (False, text[:200]) if err else health_ok(json.loads(text))
+        if ok and leak_service:
+            text, err = await ctx.tools.call(
+                "get_resource_usage", {"service": leak_service, "window": ctx.verify_window}
+            )
+            mem_ok, mem_why = (False, text[:200]) if err else memory_ok(json.loads(text))
+            ok, why = mem_ok, f"{why}; {mem_why}"
+        checks.append(f"attempt {attempt}: {why}")
+        if ok:
+            return {"healthy": True, "attempts": attempt, "note": why, "checks": checks}
+        if attempt < ctx.verify_attempts and ctx.verify_interval_s:
+            await asyncio.sleep(ctx.verify_interval_s)
+    return {"healthy": False, "attempts": ctx.verify_attempts, "note": checks[-1].split(": ", 1)[1], "checks": checks}
 
 
 def final_status(state: State) -> tuple[str, str]:
@@ -339,7 +400,9 @@ def final_status(state: State) -> tuple[str, str]:
         return "escalated", "action_failed"
     if state.get("verification", {}).get("healthy") is False:
         return "escalated", "fix_did_not_work"
-    return "resolved", "resolved_simulated" if state["action_result"].get("simulated") else "resolved"
+    if state["action_result"].get("simulated"):
+        return "resolved", "resolved_simulated"
+    return "resolved", "resolved_in_replay" if state["action_result"].get("replayed") else "resolved"
 
 
 async def write_report(state: State, runtime: Runtime[Ctx]) -> dict[str, Any]:
@@ -396,8 +459,9 @@ def after_decision(state: State) -> Literal["approved", "other"]:
 
 
 def after_verify(state: State) -> Literal["healthy", "still_failing", "give_up"]:
+    # verify itself decides whether to look again (and records it), so routing can't disagree with it.
     v = state.get("verification", {})
-    if v.get("healthy") is False and state.get("investigate_rounds", 0) < 1:
+    if v.get("reinvestigate"):
         return "still_failing"
     return "give_up" if v.get("healthy") is False else "healthy"
 

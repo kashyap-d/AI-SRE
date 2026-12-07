@@ -103,5 +103,41 @@
    "restarts": 0
   }
  },
- "metrics": {}
+ "metrics": {},
+ "after": {
+  "rollback_change:chg_0201": {
+   "resources": {
+    "email": {
+     "memory_mb": 200,
+     "cpu_pct": 7
+    }
+   },
+   "health": {
+    "email": {
+     "p95_ms": 90
+    },
+    "checkout": {
+     "p95_ms": 385
+    }
+   }
+  },
+  "restart_service:email": {
+   "resources": {
+    "email": {
+     "memory_mb": 230,
+     "cpu_pct": 9,
+     "restarts": 1
+    }
+   },
+   "health": {
+    "email": {
+     "p95_ms": 95
+    },
+    "checkout": {
+     "p95_ms": 395
+    }
+   }
+  }
+ },
+ "note_after": "A restart is a mitigation: memory drops, but the leaking change is still deployed and memory will climb again."
 }

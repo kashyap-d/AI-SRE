@@ -152,5 +152,28 @@
   ]
  },
  "resources": {},
- "metrics": {}
+ "metrics": {},
+ "after": {
+  "rollback_change:chg_0192": {
+   "health": {
+    "checkout": {
+     "error_rate": 0.003,
+     "p95_ms": 390
+    },
+    "payment": {
+     "error_rate": 0.001,
+     "p95_ms": 91
+    },
+    "frontend": {
+     "error_rate": 0.004,
+     "p95_ms": 600
+    }
+   },
+   "top_errors": {
+    "checkout": [],
+    "payment": [],
+    "frontend": []
+   }
+  }
+ }
 }

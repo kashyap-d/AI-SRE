@@ -8,7 +8,8 @@ from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from psycopg.rows import dict_row
 from psycopg_pool import AsyncConnectionPool
 
-from agent.graph import Ctx, LangGraphAgent, Remediator, SimulatedRemediator, build_graph
+from agent.graph import Ctx, LangGraphAgent, Remediator, build_graph
+from agent.remediation import MCPRemediator
 from agent.tools import MCPToolbox, Toolbox
 from app.events import EventLog
 from app.settings import Settings
@@ -51,7 +52,11 @@ async def langgraph_agent(
         settings, budget=Budget(pool, settings.incident_budget_usd, settings.daily_spend_cap_usd)
     )
     async with checkpointer(settings.database_url.get_secret_value()) as saver:
-        ctx = Ctx(pool, events, gateway, tools, remediator or SimulatedRemediator(), settings.max_tool_calls)
+        fixer = remediator or await MCPRemediator(settings.remediation_mcp_url).connect()
+        ctx = Ctx(
+            pool, events, gateway, tools, fixer, settings.max_tool_calls,
+            verify_attempts=settings.verify_attempts, verify_interval_s=settings.verify_interval_s,
+        )  # fmt: skip
         try:
             yield LangGraphAgent(build_graph(saver), ctx)
         finally:

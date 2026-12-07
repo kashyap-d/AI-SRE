@@ -55,6 +55,16 @@ def add_lab_routes(mcp: FastMCP, store: FixtureStore) -> None:
                 return JSONResponse({"error": str(exc)}, status_code=400)
         return JSONResponse({"scenario": store.scenario, "available": store.scenarios()})
 
+    @mcp.custom_route("/_lab/applied", methods=["POST"])  # type: ignore[untyped-decorator]
+    async def applied(request: Request) -> Response:
+        """Replay mode only: the remediation server reports an applied fix so replayed telemetry reflects it."""
+        body = await request.json()
+        try:
+            changed = store.apply(str(body.get("action", "")))
+        except Exception as exc:
+            return JSONResponse({"error": str(exc)}, status_code=400)
+        return JSONResponse({"applied": store.applied, "has_effect": changed})
+
 
 def serve(mcp: FastMCP, settings: MCPSettings) -> None:
     uvicorn.run(mcp.streamable_http_app(), host=settings.mcp_host, port=mcp.settings.port)

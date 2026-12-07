@@ -29,8 +29,9 @@ db-up: ## Start a throwaway Postgres + pgvector in Docker (offline tests)
 db-down: ## Stop and delete the local Docker database
 	docker compose down -v
 
-mcp: ## Run the telemetry (:8101) and changes (:8102) MCP servers; replay mode unless MCP_BACKEND=live
-	$(UV) run python -m mcp_servers.telemetry & $(UV) run python -m mcp_servers.changes; wait
+mcp: ## Run the telemetry (:8101), changes (:8102) and remediation (:8103) MCP servers; replay unless MCP_BACKEND=live
+	$(UV) run python -m mcp_servers.telemetry & $(UV) run python -m mcp_servers.changes & \
+	$(UV) run python -m mcp_servers.remediation; wait
 
 ingest: ## Index kb/ (runbooks, incident reports) into the knowledge base
 	$(UV) run python -m rag.store

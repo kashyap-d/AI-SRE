@@ -999,32 +999,40 @@ The only component that can change the target system. Two tools, both destructiv
 | `restart_service(service, approval_id)` | restarts the container through a Docker socket proxy | restart pods; a mitigation, not a fix |
 
 
-**mcp_servers/remediation/server.py**
+**mcp_servers/remediation/server.py · the server-side approval check**
 
 ```python
-@mcp.tool(annotations={"destructiveHint": True, "idempotentHint": True})
-async def rollback_change(change_id: str, approval_id: str) -> ActionResult:
-    """Roll back a recent change. Requires an approved approval_id for exactly this call."""
-    await require_approval(approval_id, tool="rollback_change", args={"change_id": change_id})
-    revert = await db.fetchrow("SELECT flag, off_variant FROM lab.change_reverts WHERE change_id=$1",
-                               change_id)
-    await flagd_ui.set_variant(revert["flag"], revert["off_variant"])   # POST /api/write
-    await audit.log("rollback_change", change_id, approval_id)
-    return ActionResult(ok=True, detail=f"rolled back {change_id}")
-
-async def require_approval(approval_id: str, tool: str, args: dict) -> None:
-    a = await db.fetchrow("SELECT * FROM approvals WHERE id=$1", approval_id)
-    if not a or a["status"] != "approved" or a["expires_at"] < now():
-        raise ToolError("no valid approval for this call")
-    if a["tool"] != tool or a["args_hash"] != stable_hash(args):
-        raise ToolError("approval does not match this call")
-    if a["used_at"] is not None:
-        raise ToolError("approval already used")     # one approval, one action
+async def claim_approval(pool: asyncpg.Pool, approval_id: str, tool: str, args: dict[str, Any]) -> UUID:
+    """Verify the approval and mark it used, atomically. Raises Refused with the reason."""
+    try:
+        aid = UUID(approval_id)
+    except ValueError as exc:
+        raise Refused("approval_id is not a valid id") from exc
+    row = await pool.fetchrow("SELECT tool, args_hash, status, expires_at, used_at FROM approvals WHERE id = $1", aid)
+    if row is None:
+        raise Refused("no such approval")
+    if row["status"] != "approved":
+        raise Refused(f"approval is {row['status']}, not approved")
+    if row["tool"] != tool or row["args_hash"] != stable_hash(args):
+        raise Refused("approval does not match this exact call")
+    if row["used_at"] is not None:
+        raise Refused("approval was already used")
+    # The used_at condition makes the claim atomic: two concurrent calls with one approval can't both pass.
+    claimed = await pool.fetchval(
+        "UPDATE approvals SET used_at = now() WHERE id = $1 AND used_at IS NULL AND expires_at > now() RETURNING id",
+        aid,
+    )
+    if claimed is None:
+        raise Refused("approval expired or was used concurrently")
+    return aid
 ```
 
 - **Docker access** goes through a socket proxy that only allows container restarts; the server also checks the service against an allowlist.
 - **Database role** can read `approvals` and `lab.change_reverts`, and mark approvals used. Nothing else.
-- **Rate limit:** at most 3 actions per hour across all incidents.
+- **Single use, atomically:** the approval is claimed with `UPDATE … WHERE used_at IS NULL`, so five concurrent calls with one approval apply exactly once (tested).
+- **Every attempt is audited** in `remediation_audit`, refused ones included, with the reason.
+- **Replay mode:** nothing is changed; the server tells the replayed telemetry server which action was applied, and the scenario's fixtures define what the system looks like afterwards. A wrong fix (rolling back a decoy) has no after-state, so verification sees the problem continue.
+- **Rate limit** (at most 3 actions per hour across incidents): planned, not built yet.
 
 #### How it fails, and what happens
 
