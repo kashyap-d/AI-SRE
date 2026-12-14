@@ -1,0 +1,11 @@
+{
+ "status": "firing",
+ "labels": {
+  "alertname": "CheckoutErrorRateHigh",
+  "service": "checkout",
+  "severity": "sev2"
+ },
+ "annotations": {
+  "summary": "Checkout error rate above 5%"
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "status": "firing",
+ "labels": {
+  "alertname": "EmailMemoryHigh",
+  "service": "email",
+  "severity": "sev3"
+ },
+ "annotations": {
+  "summary": "email container memory above 80% of limit"
+ }
+}

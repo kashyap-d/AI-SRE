@@ -3,7 +3,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import AliasChoices, Field, SecretStr
+from pydantic import AliasChoices, Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -21,6 +21,12 @@ class Settings(BaseSettings):
 
     # Shared secret for the demo; sent as `Authorization: Bearer <token>`.
     demo_token: SecretStr | None = None
+
+    @field_validator("demo_token", mode="before")
+    @classmethod
+    def _blank_token_means_off(cls, v: object) -> object:
+        """`DEMO_TOKEN=` (as in .env.example) turns auth off. Otherwise it would demand an empty password."""
+        return None if isinstance(v, str) and not v.strip() else v
 
     # Model tiers. Values are LiteLLM model strings, e.g. "gemini/<model>" or "ollama/<model>".
     fast_model: str | None = None

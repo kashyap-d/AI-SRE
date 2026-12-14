@@ -1049,31 +1049,33 @@ CREATE INDEX ON kb_chunks USING gin (tsv);` } },
 
   // ───────────────────────────── Console
   {
-    id: "console", name: "Web console", kind: "ours", tech: "Vite + React · EventSource",
+    id: "console", name: "Web console", kind: "ours", tech: "Vite + React + TypeScript · EventSource · served by the API",
     summary: "Where the on-call engineer watches the investigation live and makes the approve or reject decision.",
     why: "The approval is only as safe as what the person sees. The console's job is to show the exact action, its evidence and its risk, clearly enough to say no.",
     blocks: [
       { h: "Screens" },
       { ul: [
-        "**Incidents:** status chips (investigating, awaiting approval, resolved, escalated), service, age, cost so far.",
-        "**Incident timeline:** each node and tool call as it happens, with evidence you can expand (a trace, a log group, a change).",
-        "**Approval card:** tool, exact arguments, risk, expected effect, the evidence the hypothesis cites, and an expiry countdown. Reject requires a reason.",
-        "**Lab panel (demo only):** pick a scenario and start it; shows when the alert is expected.",
+        "**Incidents:** open first, ones needing approval marked; service, alert, severity, age. Polled every 3 seconds.",
+        "**Timeline:** the event log grouped into steps. Each tool call with its evidence id and output, each model call with tier, model, tokens, cost, latency and a fallback badge, guardrail and injection warnings.",
+        "**Approval card:** the exact call, risk, rationale, expected effect and any injection warning. Reject requires a reason. Pending is derived from the event log (a request with no decision), not from the status.",
+        "**Diagnosis and report:** evidence ids link to the tool call in the timeline.",
+        "**Lab panel (lab mode only):** start a replayed scenario; the API switches the fixture servers and fires the recorded alert through the normal webhook path.",
       ] },
-      { code: { lang: "ts", title: "web/src/useIncidentEvents.ts", code:
-`export function useIncidentEvents(id: string) {
-  const [events, setEvents] = useState<IncidentEvent[]>([]);
-  useEffect(() => {
-    const es = new EventSource(\`/api/incidents/\${id}/events\`);   // browser resends Last-Event-ID
-    es.onmessage = (m) => setEvents((xs) => [...xs, JSON.parse(m.data)]);
-    return () => es.close();
-  }, [id]);
-  return events;
-}` } },
+      { code: { lang: "ts", title: "web/src/hooks.ts (trimmed)", code:
+`const source = new EventSource(api.eventsUrl(id));      // ?token= when DEMO_TOKEN is set
+source.onmessage = (msg) => {
+  const ev = JSON.parse(msg.data) as IncidentEvent;
+  if (ev.seq <= lastSeq.current) return;                 // replay after reconnect may overlap
+  lastSeq.current = ev.seq;
+  setEvents((prev) => [...prev, ev]);
+  if (REFETCH_ON.has(ev.type)) refetch();                // approval_request, decision, run_finished…
+  if (TERMINAL.has(ev.type)) source.close();             // the run is over
+};` } },
     ],
     failures: [
-      ["Connection drops", "EventSource reconnects automatically and the server replays from the last id."],
-      ["Two people decide at once", "First decision wins (row-level check on approval status); the second sees who decided."],
+      ["Connection drops", "EventSource reconnects with Last-Event-ID; the server replays from there and the client drops sequence numbers it has seen."],
+      ["Two people decide at once", "First decision wins atomically; the second gets 409 and sees \"Too late: approval is already approved\"."],
+      ["Request event arrives before the status changes", "The card reads pending state from the log, so it never misses the buttons (caught by the browser test)."],
     ],
     decisions: ["d-event-log"],
     learn: [],

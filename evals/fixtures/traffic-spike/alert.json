@@ -1,0 +1,11 @@
+{
+ "status": "firing",
+ "labels": {
+  "alertname": "FrontendRequestRateHigh",
+  "service": "frontend",
+  "severity": "sev3"
+ },
+ "annotations": {
+  "summary": "Frontend request rate 4x normal"
+ }
+}

@@ -42,7 +42,16 @@ eval-retrieval: ## Measure knowledge-base search on the labelled query set
 llm-smoke: ## One real model call through the gateway (needs a model key)
 	RUN_LLM_TESTS=1 $(UV) run pytest -q tests/test_llm.py -k real_model
 
+web-dev: ## Console dev server on :5173 with hot reload (proxies the API on :8000)
+	cd web && npm install && npm run dev
+
+web-build: ## Typecheck and build the console into web/dist (served by the API at /)
+	cd web && npm ci && npm run build
+
+e2e: ## Browser test of the console: stub agent, replayed scenario, approve, resolved
+	scripts/e2e.sh
+
 migrate: ## Apply database migrations (DATABASE_SESSION_URL or DATABASE_URL)
 	$(UV) run python -m app.db
 
-.PHONY: help dev run fmt lint test db-up db-down migrate mcp ingest eval-retrieval llm-smoke
+.PHONY: help dev run fmt lint test db-up db-down migrate mcp ingest eval-retrieval llm-smoke web-dev web-build e2e

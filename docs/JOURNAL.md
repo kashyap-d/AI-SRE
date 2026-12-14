@@ -30,3 +30,9 @@ goes in the README.
 First contact with the free tier (Dec 2026): Flash-Lite worked, Flash was often overloaded (503), Pro had no free quota
 (429), older models were retired (404). Retries plus a fallback model turned an overloaded reasoning call into a slower
 answer instead of a failure; that's the case for a gateway in one example.
+
+## A browser test caught a race the unit tests couldn't
+The agent writes the "approval requested" event before it flips the status, so the console's refetch on that event saw
+the old status and never showed the Approve button. Every API test passed. The one-page Playwright test failed on its first
+run. Fix: derive UI state from the event log, not a status field. The same test also caught that a blank `DEMO_TOKEN=`
+demanded an empty password.

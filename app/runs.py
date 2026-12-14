@@ -45,12 +45,32 @@ class StubAgent:
         assert inc is not None
         svc = inc.service
         await self._emit(incident_id, "run_started", agent="stub")
-        await self._node(incident_id, "triage", service=svc, symptom="error rate above threshold", is_noise=False)
-        await self._node(incident_id, "retrieve_context", hits=[f"runbooks/{svc}.md#errors"])
+        await self._node(
+            incident_id,
+            "triage",
+            service=svc,
+            symptom="error rate above threshold",
+            severity=inc.severity,
+            is_noise=False,
+        )
+        await self._node(incident_id, "retrieve_context", hits=[{"source": f"runbooks/{svc}.md", "weak": False}])
         await self._emit(incident_id, "node_started", "investigate")
-        await self._emit(incident_id, "tool_call", "investigate", tool="get_service_health", args={"service": svc})
         await self._emit(
-            incident_id, "tool_result", "investigate", evidence_id="ev_1", summary="error rate 27% vs 0.2%"
+            incident_id,
+            "tool_call",
+            "investigate",
+            tool="get_service_health",
+            args={"service": svc},
+            evidence_id="ev_1",
+        )
+        await self._emit(
+            incident_id,
+            "tool_result",
+            "investigate",
+            evidence_id="ev_1",
+            tool="get_service_health",
+            is_error=False,
+            summary="error rate 27% vs 0.2%",
         )
         await self._emit(incident_id, "node_finished", "investigate", output={"evidence": ["ev_1"]})
         root_cause: dict[str, Any] = {

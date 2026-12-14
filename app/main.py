@@ -3,24 +3,34 @@
 import asyncio
 import json
 import logging
+import re
+import uuid
 from collections.abc import AsyncIterator
 from contextlib import AsyncExitStack, asynccontextmanager
-from typing import Annotated
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Annotated, Any
 from uuid import UUID
 
 import asyncpg
+import httpx
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.staticfiles import StaticFiles
 
 from app import incidents
 from app.db import create_pool
 from app.events import Broker, EventLog
-from app.models import AMWebhook, DecisionIn, Event, Incident, WebhookResult
+from app.models import AMAlert, AMWebhook, DecisionIn, Event, Incident, WebhookResult
 from app.runs import Agent, RunManager, StubAgent
 from app.settings import Settings, get_settings
 
 log = logging.getLogger(__name__)
+REPO = Path(__file__).resolve().parent.parent
+CONSOLE_DIR = REPO / "web" / "dist"
+FIXTURES_DIR = REPO / "evals" / "fixtures"
+SCENARIO_NAME = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
 KEEPALIVE_SECONDS = 15.0
 
 
@@ -61,12 +71,20 @@ def create_app(settings: Settings | None = None, *, step_delay: float = 0.4) -> 
     api = FastAPI(title="OnCall Copilot", version="0.1.0", lifespan=lifespan)
     bearer = HTTPBearer(auto_error=False)
 
-    def require_token(creds: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]) -> None:
-        """When DEMO_TOKEN is set, every route except health checks needs `Authorization: Bearer <token>`."""
+    def require_token(request: Request, creds: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]) -> None:
+        """When DEMO_TOKEN is set, every route except health checks needs `Authorization: Bearer <token>`.
+
+        The event stream also accepts `?token=`: browsers can't set headers on an EventSource. Tokens in URLs can end
+        up in logs, which is acceptable for a demo token but not for real credentials.
+        """
         if settings.demo_token is None:
             return
-        if creds is None or creds.credentials != settings.demo_token.get_secret_value():
-            raise HTTPException(401, "missing or wrong demo token")
+        expected = settings.demo_token.get_secret_value()
+        if creds is not None and creds.credentials == expected:
+            return
+        if request.url.path.endswith("/events") and request.query_params.get("token") == expected:
+            return
+        raise HTTPException(401, "missing or wrong demo token")
 
     def pool_of(request: Request) -> asyncpg.Pool:
         return request.app.state.pool  # type: ignore[no-any-return]
@@ -90,6 +108,9 @@ def create_app(settings: Settings | None = None, *, step_delay: float = 0.4) -> 
     @api.post("/webhooks/alertmanager", dependencies=[Auth])
     async def alertmanager_webhook(body: AMWebhook, request: Request) -> list[WebhookResult]:
         """Turn each alert into an incident, or attach it to the open incident for the same alert."""
+        return await handle_alerts(body, request)
+
+    async def handle_alerts(body: AMWebhook, request: Request) -> list[WebhookResult]:
         pool, events, runs = pool_of(request), request.app.state.events, request.app.state.runs
         results: list[WebhookResult] = []
         for alert in body.alerts:
@@ -197,7 +218,49 @@ def create_app(settings: Settings | None = None, *, step_delay: float = 0.4) -> 
         request.app.state.runs.resume(incident_id, approval)
         return {"status": approval.status}
 
+    if settings.app_mode == "lab":
+        add_lab_routes(api, settings, handle_alerts, Auth)
+
+    # The built console (web/dist), served last so API routes take precedence.
+    if CONSOLE_DIR.is_dir():
+        api.mount("/", StaticFiles(directory=CONSOLE_DIR, html=True), name="console")
     return api
+
+
+def add_lab_routes(api: FastAPI, settings: Settings, handle_alerts: Any, auth: Any) -> None:
+    """Lab mode only: start a scenario from the console. Switches the replayed MCP servers to the scenario, then
+    fires the scenario's recorded alert through the normal webhook path. Removed entirely in prod mode."""
+
+    def lab_url(mcp_url: str) -> str:
+        return mcp_url.rsplit("/mcp", 1)[0] + "/_lab/scenario"
+
+    @api.get("/lab/scenarios", dependencies=[auth])
+    async def list_scenarios() -> list[dict[str, Any]]:
+        return [
+            {"name": p.parent.name, "alert": json.loads(p.read_text())}
+            for p in sorted(FIXTURES_DIR.glob("*/alert.json"))
+        ]
+
+    @api.post("/lab/scenarios/{name}/start", dependencies=[auth])
+    async def start_scenario(name: str, request: Request) -> list[WebhookResult]:
+        path = FIXTURES_DIR / name / "alert.json"
+        if not SCENARIO_NAME.fullmatch(name) or not path.is_file():
+            raise HTTPException(404, f"no scenario {name!r}")
+        async with httpx.AsyncClient(timeout=10) as client:
+            for mcp_url in (settings.telemetry_mcp_url, settings.changes_mcp_url):
+                try:
+                    r = await client.post(lab_url(mcp_url), json={"scenario": name})
+                    r.raise_for_status()
+                except httpx.HTTPError as exc:
+                    raise HTTPException(502, f"could not switch {lab_url(mcp_url)} to {name}: {exc}") from exc
+        alert = json.loads(path.read_text()) | {
+            "startsAt": datetime.now(UTC).isoformat(),
+            "fingerprint": f"lab-{name}-{uuid.uuid4().hex[:8]}",
+        }
+        results: list[WebhookResult] = await handle_alerts(
+            AMWebhook(status="firing", alerts=[AMAlert.model_validate(alert)]), request
+        )
+        return results
 
 
 app = create_app()
