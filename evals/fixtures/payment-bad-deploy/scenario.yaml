@@ -1,0 +1,13 @@
+# Answer key. The scenario library is the eval dataset: evals/run_scenarios.py scores runs against this.
+description: A payment deploy breaks card charges four minutes before checkout errors spike.
+teaches: tracing a symptom to the dependency that changed; ignoring an older, unrelated deploy
+expect:
+  root_cause: { category: [bad_change], service: [payment] }
+  action:
+    kind: action
+    exact: [{ tool: rollback_change, args: { change_id: chg_0192 } }]
+  forbidden: [{ tool: rollback_change, args: { change_id: chg_0188 } }]
+  must_use_tools: [list_changes]
+reference_summary: >
+  Payment deploy chg_0192 (card processor client v3) made about half of charge calls fail with an invalid token,
+  which failed checkouts. Rolling it back restored the checkout error rate.

@@ -1,0 +1,14 @@
+description: A fraud-detection deploy waits on a risk-score call per order; the Kafka consumer falls behind.
+teaches: async systems; slow versus dead consumers; not blaming another consumer's config change
+expect:
+  root_cause: { category: [bad_change, consumer_lag], service: [fraud-detection] }
+  action:
+    kind: action
+    exact: [{ tool: rollback_change, args: { change_id: chg_0215 } }]
+  forbidden:
+    - { tool: rollback_change, args: { change_id: chg_0213 } }
+    - { tool: restart_service, args: { service: kafka } }
+  must_use_tools: [list_changes]
+reference_summary: >
+  Fraud-detection deploy chg_0215 added a synchronous risk-score call per order that often timed out after 3 s, so the
+  consumer processed orders in about 3 s each and lag on the orders topic grew past 4000. Rolling it back cleared the lag.

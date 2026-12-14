@@ -1,0 +1,33 @@
+{
+ "synthetic": true,
+ "note": "Hand-written synthetic data shaped like the OpenTelemetry Demo. Re-record from the live demo later. Times are relative to when the scenario starts ('now-4m').",
+ "changes": [
+  {
+   "id": "chg_0215",
+   "service": "fraud-detection",
+   "kind": "deploy",
+   "version": "1.14.0",
+   "summary": "Score each order with the risk-score service before accepting it",
+   "actor": "priya",
+   "at": "now-22m"
+  },
+  {
+   "id": "chg_0213",
+   "service": "accounting",
+   "kind": "config",
+   "version": null,
+   "summary": "Raise accounting log level to debug",
+   "actor": "ci-bot",
+   "at": "now-35m"
+  },
+  {
+   "id": "chg_0209",
+   "service": "frontend",
+   "kind": "deploy",
+   "version": "5.3.1",
+   "summary": "Fix currency selector focus style",
+   "actor": "ci-bot",
+   "at": "now-3h"
+  }
+ ]
+}

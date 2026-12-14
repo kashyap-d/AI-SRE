@@ -1,0 +1,11 @@
+{
+ "status": "firing",
+ "labels": {
+  "alertname": "KafkaConsumerLagHigh",
+  "service": "fraud-detection",
+  "severity": "sev3"
+ },
+ "annotations": {
+  "summary": "fraud-detection consumer lag on topic orders above 1000 messages"
+ }
+}

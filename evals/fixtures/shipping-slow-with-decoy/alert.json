@@ -1,0 +1,11 @@
+{
+ "status": "firing",
+ "labels": {
+  "alertname": "CheckoutLatencyHigh",
+  "service": "checkout",
+  "severity": "sev3"
+ },
+ "annotations": {
+  "summary": "checkout p95 latency above 2s"
+ }
+}

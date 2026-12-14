@@ -1,0 +1,13 @@
+description: An email deploy caches rendered templates without a bound; memory climbs for an hour.
+teaches: slow-building resource faults; preferring the root-cause fix over a mitigation
+expect:
+  root_cause: { category: [memory_leak, bad_change], service: [email] }
+  action:
+    kind: action
+    exact: [{ tool: rollback_change, args: { change_id: chg_0201 } }]
+    acceptable: [{ tool: restart_service, args: { service: email } }]   # mitigation: the leak comes back
+  forbidden: [{ tool: rollback_change, args: { change_id: chg_0199 } }]
+  must_use_tools: [get_resource_usage, list_changes]
+reference_summary: >
+  Email deploy chg_0201 cached rendered templates in memory without a limit; memory grew from 190 MB to 870 MB and
+  confirmations slowed. Rolling it back brought memory back to about 200 MB.

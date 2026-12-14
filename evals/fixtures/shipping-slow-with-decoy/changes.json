@@ -1,0 +1,24 @@
+{
+ "synthetic": true,
+ "note": "Hand-written synthetic data shaped like the OpenTelemetry Demo. Re-record from the live demo later. Times are relative to when the scenario starts ('now-4m').",
+ "changes": [
+  {
+   "id": "chg_0221",
+   "service": "frontend",
+   "kind": "deploy",
+   "version": "5.4.0",
+   "summary": "Redesign cart page layout",
+   "actor": "ci-bot",
+   "at": "now-14m"
+  },
+  {
+   "id": "chg_0218",
+   "service": "product-catalog",
+   "kind": "config",
+   "version": null,
+   "summary": "Add winter collection products",
+   "actor": "dana",
+   "at": "now-2h"
+  }
+ ]
+}

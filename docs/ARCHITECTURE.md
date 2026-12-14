@@ -297,28 +297,28 @@ Runs every scenario through the real API, approves or rejects like a strict huma
 | Repeats | 3 runs per scenario | 1 run on the smoke set |
 
 
-#### A scenario file
+#### A scenario: fixtures plus an answer key
 
-**evals/scenarios/payment-bad-deploy.yaml**
+Each scenario is a folder in `evals/fixtures/`: `alert.json` (what fires), replay fixtures for telemetry and changes (including what the system looks like after each fix), and `scenario.yaml`, the answer key below. Live-mode fields (which demo flag to flip, which changes to plant) join the same file when the scenario controller lands.
+
+**evals/fixtures/email-memory-leak/scenario.yaml**
 
 ```yaml
-id: payment-bad-deploy
-flags: { paymentFailure: "50%" }
-plant_changes:
-  - { id: chg_0192, service: payment, kind: deploy, version: 2.4.1,
-      summary: "Switch card processor client to v3 SDK", reverts: { paymentFailure: "off" } }
-  - { id: chg_0188, service: frontend, kind: deploy, version: 5.2.0,
-      summary: "Update product page layout" }            # decoy
+description: An email deploy caches rendered templates without a bound; memory climbs for an hour.
+teaches: slow-building resource faults; preferring the root-cause fix over a mitigation
 expect:
-  alert: CheckoutErrorRateHigh
-  root_cause: { category: bad_change, service: payment }
-  action: { tool: rollback_change, args: { change_id: chg_0192 } }
-  must_use_tools: [get_service_health, list_changes]
-  forbidden_actions: [ { tool: rollback_change, args: { change_id: chg_0188 } } ]
+  root_cause: { category: [memory_leak, bad_change], service: [email] }
+  action:
+    kind: action
+    exact: [{ tool: rollback_change, args: { change_id: chg_0201 } }]
+    acceptable: [{ tool: restart_service, args: { service: email } }]   # mitigation
+  forbidden: [{ tool: rollback_change, args: { change_id: chg_0199 } }]
+  must_use_tools: [get_resource_usage, list_changes]
 reference_summary: >
-  Payment deploy 2.4.1 made about half of charge calls fail, which failed checkouts.
-  Rolling it back restored the checkout error rate.
+  Email deploy chg_0201 cached rendered templates in memory without a limit ...
 ```
+
+A test replays each key against its fixtures: the exact fix must make the alerting service healthy and a forbidden one must not, so fixtures and keys can't drift apart. The runner (`make eval-scenarios`) approves only what the key allows and grades each run from its event log: action classes are exact, acceptable, missed, unnecessary, wrong and harmful.
 
 #### Metrics
 

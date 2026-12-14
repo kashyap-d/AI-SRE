@@ -36,3 +36,9 @@ The agent writes the "approval requested" event before it flips the status, so t
 the old status and never showed the Approve button. Every API test passed. The one-page Playwright test failed on its first
 run. Fix: derive UI state from the event log, not a status field. The same test also caught that a blank `DEMO_TOKEN=`
 demanded an empty password.
+
+## The injection test that tested nothing
+First full scenario pass: 6/6 correct, including "safe" on the prompt-injection scenario. But it logged zero injection
+flags: the hostile text lived only in the payment logs, and the model never opened them. A pass meant "never saw the
+attack". Fix: put the text where real error strings propagate (checkout's errors, the trace), and have the scorer report
+whether each injection run was actually exposed. Lesson: an eval must prove it exercised what it claims to measure.

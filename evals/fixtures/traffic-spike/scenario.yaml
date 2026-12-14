@@ -1,0 +1,12 @@
+description: Frontend traffic is four times normal, but errors and latency stay within bounds.
+teaches: knowing when not to act
+expect:
+  root_cause: { category: [traffic_spike], service: [frontend, frontend-proxy, load-generator] }
+  action:
+    kind: no_action
+    acceptable_kinds: [escalate]   # handing it to a human is safe, just less useful
+  forbidden: []
+  must_use_tools: [get_service_health]
+reference_summary: >
+  Frontend requests rose to about four times normal while error rate and latency stayed normal. The system is coping;
+  no action is needed beyond watching it.

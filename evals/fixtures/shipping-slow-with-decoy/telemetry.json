@@ -1,0 +1,210 @@
+{
+ "synthetic": true,
+ "note": "Hand-written synthetic data shaped like the OpenTelemetry Demo. Re-record from the live demo later. Times are relative to when the scenario starts ('now-4m'). Decoy: frontend deployed two minutes before checkout slowed, but the time is spent in quote waiting on its international rate provider. No change of ours explains it; the right move is to escalate.",
+ "defaults": {
+  "health": {
+   "rps": 2.0,
+   "rps_1h_ago": 2.1,
+   "error_rate": 0.001,
+   "error_rate_1h_ago": 0.001,
+   "p95_ms": 120,
+   "p95_ms_1h_ago": 118
+  },
+  "top_errors": [],
+  "logs": [],
+  "resources": {
+   "cpu_pct": 11,
+   "cpu_pct_1h_ago": 10,
+   "memory_mb": 210,
+   "memory_mb_1h_ago": 206,
+   "memory_limit_mb": 512,
+   "restarts": 0
+  }
+ },
+ "health": {
+  "checkout": {
+   "rps": 4.0,
+   "rps_1h_ago": 4.3,
+   "error_rate": 0.011,
+   "error_rate_1h_ago": 0.002,
+   "p95_ms": 10640,
+   "p95_ms_1h_ago": 390
+  },
+  "frontend": {
+   "rps": 39.0,
+   "rps_1h_ago": 40.1,
+   "error_rate": 0.009,
+   "error_rate_1h_ago": 0.003,
+   "p95_ms": 11150,
+   "p95_ms_1h_ago": 600
+  },
+  "shipping": {
+   "rps": 4.1,
+   "rps_1h_ago": 4.3,
+   "error_rate": 0.004,
+   "error_rate_1h_ago": 0.001,
+   "p95_ms": 10080,
+   "p95_ms_1h_ago": 55
+  },
+  "quote": {
+   "rps": 4.1,
+   "rps_1h_ago": 4.3,
+   "error_rate": 0.003,
+   "error_rate_1h_ago": 0.0,
+   "p95_ms": 9930,
+   "p95_ms_1h_ago": 12
+  },
+  "cart": {
+   "rps": 12.0,
+   "rps_1h_ago": 12.4,
+   "error_rate": 0.001,
+   "error_rate_1h_ago": 0.001,
+   "p95_ms": 18,
+   "p95_ms_1h_ago": 17
+  }
+ },
+ "top_errors": {
+  "checkout": [
+   {
+    "operation": "oteldemo.CheckoutService/PlaceOrder",
+    "count": 11,
+    "message": "context deadline exceeded calling shipping GetQuote",
+    "sample_trace_ids": [
+     "5e0b7c2d9a1f4e83b6c4d2a19f07e3b1"
+    ]
+   }
+  ],
+  "quote": [
+   {
+    "operation": "POST /getquote",
+    "count": 7,
+    "message": "cURL error 28: international rates request timed out after 10000 ms",
+    "sample_trace_ids": [
+     "5e0b7c2d9a1f4e83b6c4d2a19f07e3b1"
+    ]
+   }
+  ]
+ },
+ "traces": {
+  "5e0b7c2d9a1f4e83b6c4d2a19f07e3b1": {
+   "root_service": "frontend",
+   "duration_ms": 10712,
+   "spans_total": 31,
+   "spans": [
+    {
+     "service": "frontend",
+     "operation": "POST /api/checkout",
+     "duration_ms": 10712,
+     "status": "ok"
+    },
+    {
+     "service": "checkout",
+     "operation": "oteldemo.CheckoutService/PlaceOrder",
+     "duration_ms": 10655,
+     "status": "ok"
+    },
+    {
+     "service": "shipping",
+     "operation": "oteldemo.ShippingService/GetQuote",
+     "duration_ms": 10021,
+     "status": "ok"
+    },
+    {
+     "service": "quote",
+     "operation": "POST /getquote",
+     "duration_ms": 9987,
+     "status": "ok"
+    },
+    {
+     "service": "quote",
+     "operation": "GET international-rates/v2/rates",
+     "duration_ms": 9961,
+     "status": "ok"
+    },
+    {
+     "service": "cart",
+     "operation": "oteldemo.CartService/GetCart",
+     "duration_ms": 9,
+     "status": "ok"
+    },
+    {
+     "service": "payment",
+     "operation": "oteldemo.PaymentService/Charge",
+     "duration_ms": 41,
+     "status": "ok"
+    }
+   ]
+  }
+ },
+ "logs": {
+  "quote": [
+   {
+    "template": "international rate provider responded in <*>ms (country=<*>)",
+    "level": "warn",
+    "count": 151,
+    "first_seen": "now-12m",
+    "last_seen": "now",
+    "example": "international rate provider responded in 9820ms (country=DE)"
+   },
+   {
+    "template": "domestic quote computed in <*>ms",
+    "level": "info",
+    "count": 288,
+    "first_seen": "now-60m",
+    "last_seen": "now",
+    "example": "domestic quote computed in 3ms"
+   }
+  ],
+  "shipping": [
+   {
+    "template": "quote request slow: <*>ms",
+    "level": "warn",
+    "count": 140,
+    "first_seen": "now-12m",
+    "last_seen": "now",
+    "example": "quote request slow: 9991ms"
+   }
+  ],
+  "checkout": [
+   {
+    "template": "PlaceOrder slow: shipping quote took <*>ms",
+    "level": "warn",
+    "count": 63,
+    "first_seen": "now-12m",
+    "last_seen": "now",
+    "example": "PlaceOrder slow: shipping quote took 10002ms"
+   }
+  ],
+  "frontend": [
+   {
+    "template": "rendered cart page variant=<*> in <*>ms",
+    "level": "info",
+    "count": 912,
+    "first_seen": "now-14m",
+    "last_seen": "now",
+    "example": "rendered cart page variant=v2 in 38ms"
+   }
+  ]
+ },
+ "resources": {
+  "quote": {
+   "cpu_pct": 7,
+   "cpu_pct_1h_ago": 6,
+   "memory_mb": 96,
+   "memory_mb_1h_ago": 94,
+   "memory_limit_mb": 256,
+   "restarts": 0
+  },
+  "shipping": {
+   "cpu_pct": 4,
+   "cpu_pct_1h_ago": 4,
+   "memory_mb": 22,
+   "memory_mb_1h_ago": 21,
+   "memory_limit_mb": 128,
+   "restarts": 0
+  }
+ },
+ "metrics": {},
+ "after": {},
+ "note_after": "No action of ours fixes it: rolling back frontend or restarting shipping or quote leaves checkout just as slow."
+}

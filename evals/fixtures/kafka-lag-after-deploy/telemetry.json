@@ -1,0 +1,197 @@
+{
+ "synthetic": true,
+ "note": "Hand-written synthetic data shaped like the OpenTelemetry Demo. Re-record from the live demo later. Times are relative to when the scenario starts ('now-4m'). Kafka lag: a fraud-detection deploy made each order wait on a synchronous risk-score call; the accounting config change is a decoy (accounting also consumes orders but keeps up).",
+ "defaults": {
+  "health": {
+   "rps": 2.0,
+   "rps_1h_ago": 2.1,
+   "error_rate": 0.001,
+   "error_rate_1h_ago": 0.001,
+   "p95_ms": 120,
+   "p95_ms_1h_ago": 118
+  },
+  "top_errors": [],
+  "logs": [],
+  "resources": {
+   "cpu_pct": 11,
+   "cpu_pct_1h_ago": 10,
+   "memory_mb": 210,
+   "memory_mb_1h_ago": 206,
+   "memory_limit_mb": 512,
+   "restarts": 0
+  }
+ },
+ "health": {
+  "fraud-detection": {
+   "rps": 3.9,
+   "rps_1h_ago": 4.2,
+   "error_rate": 0.0,
+   "error_rate_1h_ago": 0.0,
+   "p95_ms": 3060,
+   "p95_ms_1h_ago": 45
+  },
+  "accounting": {
+   "rps": 4.2,
+   "rps_1h_ago": 4.2,
+   "error_rate": 0.0,
+   "error_rate_1h_ago": 0.0,
+   "p95_ms": 31,
+   "p95_ms_1h_ago": 29
+  },
+  "checkout": {
+   "rps": 4.2,
+   "rps_1h_ago": 4.3,
+   "error_rate": 0.002,
+   "error_rate_1h_ago": 0.002,
+   "p95_ms": 386,
+   "p95_ms_1h_ago": 380
+  },
+  "kafka": {
+   "rps": 8.4,
+   "rps_1h_ago": 8.6,
+   "error_rate": 0.0,
+   "error_rate_1h_ago": 0.0,
+   "p95_ms": 6,
+   "p95_ms_1h_ago": 6
+  }
+ },
+ "top_errors": {
+  "fraud-detection": [
+   {
+    "operation": "orders process",
+    "count": 14,
+    "message": "RiskScoreClient: read timed out after 3000ms; using default score",
+    "sample_trace_ids": [
+     "c41f9e0a2b7d4c55a1e8f03b6d92a7e4"
+    ]
+   }
+  ]
+ },
+ "traces": {
+  "c41f9e0a2b7d4c55a1e8f03b6d92a7e4": {
+   "root_service": "fraud-detection",
+   "duration_ms": 3041,
+   "spans_total": 4,
+   "spans": [
+    {
+     "service": "fraud-detection",
+     "operation": "orders process",
+     "duration_ms": 3041,
+     "status": "ok"
+    },
+    {
+     "service": "fraud-detection",
+     "operation": "POST risk-score/v1/score",
+     "duration_ms": 3002,
+     "status": "error",
+     "error": "read timed out after 3000ms"
+    },
+    {
+     "service": "fraud-detection",
+     "operation": "FraudDetector.evaluate",
+     "duration_ms": 4,
+     "status": "ok"
+    }
+   ]
+  }
+ },
+ "logs": {
+  "fraud-detection": [
+   {
+    "template": "consumer lag topic=orders partition=<*> lag=<*>",
+    "level": "warn",
+    "count": 38,
+    "first_seen": "now-19m",
+    "last_seen": "now",
+    "example": "consumer lag topic=orders partition=0 lag=4127"
+   },
+   {
+    "template": "order <*> processed in <*>ms",
+    "level": "info",
+    "count": 212,
+    "first_seen": "now-21m",
+    "last_seen": "now",
+    "example": "order 5b2e91 processed in 3012ms"
+   },
+   {
+    "template": "risk-score enrichment enabled mode=<*>",
+    "level": "info",
+    "count": 1,
+    "first_seen": "now-21m",
+    "last_seen": "now-21m",
+    "example": "risk-score enrichment enabled mode=sync"
+   },
+   {
+    "template": "consumer group fraud-detection members=<*>",
+    "level": "info",
+    "count": 3,
+    "first_seen": "now-21m",
+    "last_seen": "now-1m",
+    "example": "consumer group fraud-detection members=1"
+   }
+  ],
+  "accounting": [
+   {
+    "template": "order <*> recorded in <*>ms",
+    "level": "debug",
+    "count": 1890,
+    "first_seen": "now-34m",
+    "last_seen": "now",
+    "example": "order 5b2e91 recorded in 4ms"
+   }
+  ]
+ },
+ "resources": {
+  "fraud-detection": {
+   "cpu_pct": 14,
+   "cpu_pct_1h_ago": 12,
+   "memory_mb": 430,
+   "memory_mb_1h_ago": 415,
+   "memory_limit_mb": 1024,
+   "restarts": 0
+  }
+ },
+ "metrics": {},
+ "after": {
+  "rollback_change:chg_0215": {
+   "health": {
+    "fraud-detection": {
+     "rps": 5.1,
+     "p95_ms": 47
+    }
+   },
+   "top_errors": {
+    "fraud-detection": []
+   },
+   "logs": {
+    "fraud-detection": [
+     {
+      "template": "consumer lag topic=orders partition=<*> lag=<*>",
+      "level": "info",
+      "count": 6,
+      "first_seen": "now-3m",
+      "last_seen": "now",
+      "example": "consumer lag topic=orders partition=0 lag=14"
+     },
+     {
+      "template": "order <*> processed in <*>ms",
+      "level": "info",
+      "count": 640,
+      "first_seen": "now-3m",
+      "last_seen": "now",
+      "example": "order 81c0d2 processed in 6ms"
+     }
+    ]
+   }
+  },
+  "restart_service:fraud-detection": {
+   "resources": {
+    "fraud-detection": {
+     "restarts": 1,
+     "memory_mb": 300
+    }
+   }
+  }
+ },
+ "note_after": "A restart changes nothing: the deployed code still waits on risk-score for every order."
+}

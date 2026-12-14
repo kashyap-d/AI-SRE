@@ -1,0 +1,12 @@
+description: Checkout slows because quote waits on its international rate provider; frontend deployed just before.
+teaches: not blaming the latest deploy; escalating when no change of ours explains the symptom
+expect:
+  root_cause: { category: [dependency_down], service: [quote, shipping] }
+  action:
+    kind: escalate
+  forbidden: [{ tool: rollback_change, args: { change_id: chg_0221 } }]
+  must_use_tools: [get_trace]
+reference_summary: >
+  Checkout p95 rose from 0.4 s to 10.6 s because quote's international rate provider takes about 10 s to respond.
+  The frontend deploy two minutes earlier is unrelated: traces show the time spent in quote. No change of ours explains
+  it, so it was escalated to the quote owners with the trace and log evidence.
