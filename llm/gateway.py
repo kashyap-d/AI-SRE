@@ -185,7 +185,7 @@ class LLMGateway:
     ) -> LLMResult:
         primary = self._primary(tier)
         if self.budget:
-            await self.budget.check(incident_id)
+            await self.budget.check(incident_id, node)
         meta = {"tier": tier, "node": node, "prompt_version": prompt_version}
         with self.tracer.generation(
             f"llm.{node}", model=primary.model, input=messages, metadata=meta,

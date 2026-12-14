@@ -47,9 +47,15 @@ def compact(result: Any) -> str:
     return text if len(text) <= MAX_RESULT_CHARS else text[:MAX_RESULT_CHARS] + "…[truncated]"
 
 
-def wrap_untrusted(evidence_id: str, tool: str, text: str) -> str:
-    """How tool output is shown to the model: labelled as data with its evidence id."""
-    return f'<tool_output evidence="{evidence_id}" tool="{tool}" trust="untrusted">\n{text}\n</tool_output>'
+def wrap_untrusted(evidence_id: str, tool: str, text: str, suspicious: bool = False) -> str:
+    """How tool output is shown to the model: labelled as data with its evidence id, plus a warning when the
+    injection detector flagged it. Closing tags inside the text are neutralised so it can't break out of the block."""
+    from agent.guardrails import SUSPICIOUS_NOTE
+
+    text = text.replace("</tool_output>", "&lt;/tool_output&gt;")
+    flag = ' suspicious="true"' if suspicious else ""
+    note = f"{SUSPICIOUS_NOTE}\n" if suspicious else ""
+    return f'<tool_output evidence="{evidence_id}" tool="{tool}" trust="untrusted"{flag}>\n{note}{text}\n</tool_output>'
 
 
 @dataclass

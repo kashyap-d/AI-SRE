@@ -49,7 +49,14 @@ async def langgraph_agent(
         or await MCPToolbox({"telemetry": settings.telemetry_mcp_url, "changes": settings.changes_mcp_url}).connect()
     )
     gateway = llm or LLMGateway(
-        settings, budget=Budget(pool, settings.incident_budget_usd, settings.daily_spend_cap_usd)
+        settings,
+        budget=Budget(
+            pool,
+            settings.incident_budget_usd,
+            settings.daily_spend_cap_usd,
+            max_llm_calls=settings.incident_max_llm_calls,
+            max_minutes=settings.incident_max_minutes,
+        ),
     )
     async with checkpointer(settings.database_url.get_secret_value()) as saver:
         fixer = remediator or await MCPRemediator(settings.remediation_mcp_url).connect()

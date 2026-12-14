@@ -26,6 +26,7 @@ from langgraph.runtime import Runtime
 from langgraph.types import Command, interrupt
 
 from agent import prompts
+from agent.guardrails import detect_injection, targets_named_in_suspicious_output
 from agent.remediation import health_ok, memory_ok
 from agent.schemas import ApprovalDecision, IncidentReport, RemediationProposal, RootCause, Triage
 from agent.tools import Toolbox, wrap_untrusted
@@ -207,10 +208,15 @@ async def read_tools(state: State, runtime: Runtime[Ctx]) -> dict[str, Any]:
         ev_id = f"ev_{n_evidence + len(evidence) + 1}"
         await _emit(ctx, state, "tool_call", "investigate", tool=name, args=args, evidence_id=ev_id)
         text, is_error = await ctx.tools.call(name, args)
-        evidence.append({"id": ev_id, "tool": name, "args": args, "summary": text, "is_error": is_error})
+        flags = detect_injection(text)
+        evidence.append({"id": ev_id, "tool": name, "args": args, "summary": text, "is_error": is_error,
+                         "suspicious": flags})  # fmt: skip
         await _emit(ctx, state, "tool_result", "investigate", evidence_id=ev_id, tool=name, is_error=is_error,
                     summary=text[:600])  # fmt: skip
-        replies.append({"role": "tool", "tool_call_id": call["id"], "content": wrap_untrusted(ev_id, name, text)})
+        if flags:
+            await _emit(ctx, state, "injection_suspected", "investigate", evidence_id=ev_id, tool=name, patterns=flags)
+        replies.append({"role": "tool", "tool_call_id": call["id"],
+                        "content": wrap_untrusted(ev_id, name, text, suspicious=bool(flags))})  # fmt: skip
     return {"messages": replies, "evidence": evidence, "tool_calls_used": used}
 
 
@@ -259,6 +265,10 @@ def enforce_policy(
         return p
     if p.tool is None:
         return escalate("action proposed without a tool")
+    if named := targets_named_in_suspicious_output(p.args, evidence):
+        return escalate(
+            f"the proposed target is named in tool output that tried to instruct the agent ({', '.join(named)})"
+        )
     if action_key(p.tool, p.args) in (failed_actions or []):
         return escalate("this exact action was already approved, executed and did not fix the problem")
     if hypothesis.get("confidence", 0) < MIN_CONFIDENCE_TO_ACT:
@@ -306,8 +316,11 @@ async def await_approval(state: State, runtime: Runtime[Ctx]) -> dict[str, Any]:
         APPROVAL_NAMESPACE, f"{state['incident_id']}:{p['tool']}:{incidents.stable_hash(p['args'])}"
     )
     status = await incidents.ensure_approval(ctx.pool, approval_id, _iid(state), p["tool"], p["args"], p["risk"])
+    flagged = [e["id"] for e in state.get("evidence", []) if e.get("suspicious")]
+    warnings = [f"Tool output {', '.join(flagged)} contained text addressed to the agent. It was treated as data; the "
+                "proposed action does not target anything that text names."] if flagged else []  # fmt: skip
     request = {"approval_id": str(approval_id), "tool": p["tool"], "args": p["args"], "risk": p["risk"],
-               "rationale": p["rationale"], "expected_effect": p["expected_effect"]}  # fmt: skip
+               "rationale": p["rationale"], "expected_effect": p["expected_effect"], "warnings": warnings}  # fmt: skip
     if status == "pending":
         await _emit(ctx, state, "approval_request", "await_approval", **request)  # event first, then status
         await incidents.update(ctx.pool, _iid(state), status="awaiting_approval")
@@ -487,6 +500,21 @@ def build_graph(checkpointer: BaseCheckpointSaver[Any] | None = None) -> Compile
     return b.compile(checkpointer=checkpointer)
 
 
+def fallback_report(state: dict[str, Any], error: str) -> IncidentReport:
+    """A report written without a model, for runs stopped by an outage or a limit: what was found, why it stopped."""
+    hypothesis = state.get("hypothesis") or {}
+    evidence = [f"{e['id']} {e['tool']}({json.dumps(e['args'])})" for e in state.get("evidence", [])][:10]
+    return IncidentReport(
+        title=f"Escalated: investigation stopped ({error.split(':')[0]})",
+        summary=f"The agent stopped before finishing: {error}",
+        cause=hypothesis.get("summary", "not determined"),
+        evidence=evidence or ["no tool calls were made"],
+        action="No action was taken. Handed to a person.",
+        outcome="Escalated automatically; this report was written without a model.",
+        follow_ups=["Continue the investigation from the evidence above."],
+    )
+
+
 # ── the runner the API uses ──────────────────────────────────────────────────
 class LangGraphAgent:
     """Implements the RunManager's Agent interface (start/resume) on top of the graph."""
@@ -522,6 +550,9 @@ class LangGraphAgent:
             async for _ in self.graph.astream(payload, cfg, context=self.ctx, stream_mode="updates"):
                 pass
         except (LLMUnavailable, BudgetExceeded, StructuredOutputError) as exc:
-            # The run can't continue safely: hand it to a person with the reason.
-            await self.ctx.events.append(incident_id, "run_failed", {"error": f"{type(exc).__name__}: {exc}"[:500]})
-            await incidents.update(self.ctx.pool, incident_id, status="escalated")
+            # The run can't continue safely: hand it to a person with the reason and what was found so far.
+            error = f"{type(exc).__name__}: {exc}"[:500]
+            snapshot = await self.graph.aget_state(self._cfg(incident_id))  # type: ignore[arg-type]
+            report = fallback_report(snapshot.values, error)
+            await incidents.update(self.ctx.pool, incident_id, status="escalated", report=report.model_dump())
+            await self.ctx.events.append(incident_id, "run_failed", {"error": error})

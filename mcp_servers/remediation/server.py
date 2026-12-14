@@ -159,7 +159,9 @@ class LiveExecutor:
 
 
 # ── server ───────────────────────────────────────────────────────────────────
-def build_server(pool_factory: Any, executor: Executor, settings: MCPSettings, *, replayed: bool) -> FastMCP:
+def build_server(
+    pool_factory: Any, executor: Executor, settings: MCPSettings, *, replayed: bool, max_actions_per_hour: int = 3
+) -> FastMCP:
     mcp = new_server(
         "remediation",
         "Changes the production system. Every call needs the approval_id of a person's approval for exactly that "
@@ -170,6 +172,14 @@ def build_server(pool_factory: Any, executor: Executor, settings: MCPSettings, *
 
     async def run(tool: str, args: dict[str, str], approval_id: str, action: Any) -> ActionResult:
         pool = await pool_factory()
+        # Rate limit across all incidents, checked before the approval is claimed so a refusal doesn't use it up.
+        recent = await pool.fetchval(
+            "SELECT count(*) FROM remediation_audit WHERE outcome = 'applied' AND at > now() - interval '1 hour'"
+        )
+        if recent >= max_actions_per_hour:
+            reason = f"rate limit: {recent} actions applied in the last hour (max {max_actions_per_hour})"
+            await audit(pool, approval_id, tool, args, "refused", reason)
+            raise ToolError(f"refused: {reason}")
         try:
             await claim_approval(pool, approval_id, tool, args)
         except Refused as exc:
@@ -204,6 +214,7 @@ class RemediationSettings(MCPSettings):
     telemetry_lab_url: str | None = "http://127.0.0.1:8101/_lab/applied"
     flagd_ui_url: str = "http://flagd-ui:4000/feature"
     docker_proxy_url: str = "http://docker-proxy:2375"
+    max_actions_per_hour: int = 3
 
 
 def create(settings: RemediationSettings | None = None) -> FastMCP:
@@ -221,7 +232,9 @@ def create(settings: RemediationSettings | None = None) -> FastMCP:
         if live
         else ReplayExecutor(settings.telemetry_lab_url)
     )
-    return build_server(pool_factory, executor, settings, replayed=not live)
+    return build_server(
+        pool_factory, executor, settings, replayed=not live, max_actions_per_hour=settings.max_actions_per_hour
+    )
 
 
 def main() -> None:

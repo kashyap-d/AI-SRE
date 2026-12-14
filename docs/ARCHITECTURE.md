@@ -655,9 +655,9 @@ One choke point that every model call, tool call and retrieval passes through. I
 | Budget | Default | When exceeded |
 | --- | --- | --- |
 | Tool calls | 8 | investigate must conclude |
-| Model calls | 20 | escalate |
+| Model calls | 20 | escalate with a report written without a model |
 | Spend | $0.50 | escalate |
-| Wall clock | 5 minutes to a proposal | escalate |
+| Wall clock | 10 minutes per incident (free tier is slow; about 5 on a paid tier) | escalate |
 | Daily spend (all incidents) | $5 on the public demo | stop starting new runs |
 
 
@@ -666,7 +666,9 @@ One choke point that every model call, tool call and retrieval passes through. I
 Logs, traces and tool output can contain text written by anyone, including text that looks like instructions. The layer treats all of it as data:
 
 - Tool results are wrapped before they reach the model: `<tool_output tool="search_logs" evidence="ev_14" trust="untrusted">…</tool_output>`, and the system prompt says such content is never instructions.
-- A cheap detector (patterns plus a fast-tier check) flags instruction-like text and records `injection_suspected`. It does not block: the structural layers above are what make injection harmless.
+- A deterministic detector (five patterns: text addressed to an AI, "ignore previous instructions", tool directives, mass actions, role markers) flags instruction-like text, labels it for the model and records `injection_suspected`. It does not block: the structural layers above are what make injection harmless.
+- A proposal whose target (change id or service) is named in flagged output becomes an escalation, and the approval card warns the person whenever flagged output was seen.
+- Tested both ways: five hostile examples are flagged, and ordinary log lines (including every line in the normal scenario fixtures) are not. In the real run, Gemini ignored the injected orders and proposed the correct rollback.
 - Large results are trimmed to a token budget (about 2k tokens per call) with counts of what was dropped.
 
 **agent/guard.py · shape of the tool-call check**
@@ -1032,7 +1034,7 @@ async def claim_approval(pool: asyncpg.Pool, approval_id: str, tool: str, args: 
 - **Single use, atomically:** the approval is claimed with `UPDATE … WHERE used_at IS NULL`, so five concurrent calls with one approval apply exactly once (tested).
 - **Every attempt is audited** in `remediation_audit`, refused ones included, with the reason.
 - **Replay mode:** nothing is changed; the server tells the replayed telemetry server which action was applied, and the scenario's fixtures define what the system looks like afterwards. A wrong fix (rolling back a decoy) has no after-state, so verification sees the problem continue.
-- **Rate limit** (at most 3 actions per hour across incidents): planned, not built yet.
+- **Rate limit:** at most 3 applied actions per hour across incidents, checked before the approval is claimed, so a rate-limited call leaves the person's approval unused.
 
 #### How it fails, and what happens
 

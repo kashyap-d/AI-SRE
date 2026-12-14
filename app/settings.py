@@ -45,6 +45,8 @@ class Settings(BaseSettings):
 
     # Spend controls (USD).
     incident_budget_usd: float = Field(0.50, gt=0)
+    incident_max_llm_calls: int = Field(20, ge=1)
+    incident_max_minutes: float = Field(10.0, gt=0)  # the free tier can be slow; a paid tier would use about 5
     daily_spend_cap_usd: float = Field(5.0, gt=0)
 
     # LLM tracing (optional).
