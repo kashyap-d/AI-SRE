@@ -9,7 +9,7 @@ because the replay servers hold one active scenario at a time. A full pass appli
 remediation server with MAX_ACTIONS_PER_HOUR raised (the default of 3 protects live systems).
 
     uv run python -m evals.run_scenarios                     # all scenarios once
-    uv run python -m evals.run_scenarios -s kafka-lag-after-deploy --repeat 3 --label flash-lite
+    uv run python -m evals.run_scenarios -s kafka-lag-after-deploy --repeat 3 --label candidate-a
 """
 
 from __future__ import annotations
