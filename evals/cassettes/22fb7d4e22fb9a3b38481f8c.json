@@ -1,0 +1,40 @@
+{
+ "key": "22fb7d4e22fb9a3b38481f8c",
+ "last_message": "<tool_output evidence=\"ev_3\" tool=\"list_changes\" trust=\"untrusted\">\n{\"synthetic\":true,\"fixture_miss\":false,\"note\":null,\"service\":\"fraud-detection\",\"since\":\"2h\",\"changes\":[{\"id\":\"chg_0215\",\"service\":\"fraud-detection\",\"kind\":\"deploy\",\"version\":\"1.14.0\",\"summary\":\"Score each order with the risk-score s",
+ "node": "investigate",
+ "response": {
+  "cost_usd": 0.0008988000000000001,
+  "input_tokens": 2796,
+  "latency_ms": 1104,
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqMBCqABAVjVB3t+ndMTCqWWmhgXp30TDO5+IngorjZA5mZExYR++LjowmoLSm56XFJIAveVXvB3+L3A13phCEOnZCwRlqLKCgBTfO+IozX35biOUB3CYV9trSYsL7EvQZ0/kjI0CMxJn1yWpa1RcXhyE5ixhGJU/GZ1tKCOf8wVjEyU7C3jSOufFdt0cPIsozInPQQUqrWLTX5QslGbtdTgNC6qlw=="
+      }
+     },
+     "function": {
+      "arguments": "{\"change_id\":\"chg_0215\"}",
+      "name": "get_change"
+     },
+     "id": "call_2880093360565336486",
+     "type": "function"
+    }
+   ]
+  },
+  "output_tokens": 24,
+  "text": "",
+  "tool_calls": [
+   {
+    "arguments": {
+     "change_id": "chg_0215"
+    },
+    "id": "call_2880093360565336486",
+    "name": "get_change"
+   }
+  ],
+  "used_fallback": true
+ }
+}

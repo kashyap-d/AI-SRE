@@ -1,0 +1,40 @@
+{
+ "key": "ea2c33b9ab7d4e5a9b0533ca",
+ "last_message": "<tool_output evidence=\"ev_2\" tool=\"top_errors\" trust=\"untrusted\">\n{\"synthetic\":true,\"fixture_miss\":false,\"note\":null,\"service\":\"checkout\",\"window\":\"15m\",\"errors\":[{\"operation\":\"oteldemo.CheckoutService/PlaceOrder\",\"count\":66,\"message\":\"failed to charge card: rpc error: code = Unknown desc = charge f",
+ "node": "investigate",
+ "response": {
+  "cost_usd": 0.0008715999999999999,
+  "input_tokens": 2522,
+  "latency_ms": 96139,
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqMBCqABAVjVB3ut5p4YgkPrG4YBTaHv4QRRLnV9+Qsyyd/Mb9TB5XP6qfNt35Z9DfA+1GpiA4+6UoL4MEDGqMLM9Jz5BnWAhElxq52OKnJHLR4M0L5NtMQWYHMgPORF91Q0Vvcsf/IGIGBinE1lfbA+3R91k+JupqvXu1IAshsexHtVnUw5jbfQKpwlhTo+IHofcYG40MOrOq8BdodQXVn9bJC0nw=="
+      }
+     },
+     "function": {
+      "arguments": "{\"trace_id\":\"4bf92f3577b34da6a3ce929d0e0e4736\"}",
+      "name": "get_trace"
+     },
+     "id": "call_3904120108763845434",
+     "type": "function"
+    }
+   ]
+  },
+  "output_tokens": 46,
+  "text": "",
+  "tool_calls": [
+   {
+    "arguments": {
+     "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"
+    },
+    "id": "call_3904120108763845434",
+    "name": "get_trace"
+   }
+  ],
+  "used_fallback": true
+ }
+}

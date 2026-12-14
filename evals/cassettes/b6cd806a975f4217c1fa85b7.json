@@ -1,0 +1,25 @@
+{
+ "key": "b6cd806a975f4217c1fa85b7",
+ "last_message": "Alert:\n{\"labels\": {\"service\": \"checkout\", \"severity\": \"sev2\", \"alertname\": \"CheckoutErrorRateHigh\"}, \"annotations\": {\"summary\": \"Checkout error rate above 5%\"}, \"startsAt\": \"<time>\", \"status\": \"firing\"}",
+ "node": "triage",
+ "response": {
+  "cost_usd": 0.0001789,
+  "input_tokens": 238,
+  "latency_ms": 3639,
+  "message": {
+   "content": "{\n  \"service\": \"checkout\",\n  \"symptom\": \"checkout error rate above 5%\",\n  \"severity\": \"sev2\",\n  \"is_noise\": false\n}",
+   "provider_specific_fields": {
+    "extra_content": {
+     "google": {
+      "thought_signature": "EqQBCqEBAVjVB3scM5AwLqgpOHOiX60pksDoctuqNU/PS1INWUdfAyXTerQHY5+Krd6RlBIAuAErs1J7G3CDJ20jMhY1kmoWWsmcbBwLn15dt4lGEjU4C7RfPv5lI2It0otdWTNQzApai9gdijJhb1uNsJyT6x3OQOV25A7BysRBFbmpIZfDGPHKB1z5tx/d30sLtYQ0z3AvoZWAsUPgJNx2kLkeMYc="
+     }
+    }
+   },
+   "role": "assistant"
+  },
+  "output_tokens": 43,
+  "text": "{\n  \"service\": \"checkout\",\n  \"symptom\": \"checkout error rate above 5%\",\n  \"severity\": \"sev2\",\n  \"is_noise\": false\n}",
+  "tool_calls": [],
+  "used_fallback": false
+ }
+}

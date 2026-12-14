@@ -1,0 +1,40 @@
+{
+ "key": "8095f4b6c69589a5e1e946a2",
+ "last_message": "<tool_output evidence=\"ev_2\" tool=\"top_errors\" trust=\"untrusted\">\n{\"synthetic\":true,\"fixture_miss\":false,\"note\":null,\"service\":\"checkout\",\"window\":\"15m\",\"errors\":[{\"operation\":\"oteldemo.CheckoutService/PlaceOrder\",\"count\":11,\"message\":\"context deadline exceeded calling shipping GetQuote\",\"sample_tra",
+ "node": "investigate",
+ "response": {
+  "cost_usd": 0.0008395,
+  "input_tokens": 2390,
+  "latency_ms": 9041,
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqMBCqABAVjVB3vUEMxKLgmCId1vsmggwmanBR/jfcCNUXnHpmo1Hoi0+Gsf1FObZQ6C4B9hnKDqD6g441xmXm3kAVa9rtQXohsOwZkmuZfxeMLKZENJW5r4jOdoIAs5BZdqdSiYJxaRwplMMyaQ+BkqkeqMaPtkfeCAOILkd+sq+X8kseX18qWzrxbyNqLiFuN8qvu/4yxmtRNho3HMei7lafEZJQ=="
+      }
+     },
+     "function": {
+      "arguments": "{\"trace_id\":\"5e0b7c2d9a1f4e83b6c4d2a19f07e3b1\"}",
+      "name": "get_trace"
+     },
+     "id": "call_13787204699694769898",
+     "type": "function"
+    }
+   ]
+  },
+  "output_tokens": 49,
+  "text": "",
+  "tool_calls": [
+   {
+    "arguments": {
+     "trace_id": "5e0b7c2d9a1f4e83b6c4d2a19f07e3b1"
+    },
+    "id": "call_13787204699694769898",
+    "name": "get_trace"
+   }
+  ],
+  "used_fallback": true
+ }
+}

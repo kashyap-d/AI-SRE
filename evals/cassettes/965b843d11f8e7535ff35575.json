@@ -1,0 +1,40 @@
+{
+ "key": "965b843d11f8e7535ff35575",
+ "last_message": "<tool_output evidence=\"ev_2\" tool=\"list_changes\" trust=\"untrusted\">\n{\"synthetic\":true,\"fixture_miss\":false,\"note\":null,\"service\":\"email\",\"since\":\"2h\",\"changes\":[{\"id\":\"chg_0201\",\"service\":\"email\",\"kind\":\"deploy\",\"version\":\"1.9.0\",\"summary\":\"Cache rendered confirmation templates in memory\",\"actor\":\"c",
+ "node": "investigate",
+ "response": {
+  "cost_usd": 0.00199275,
+  "input_tokens": 2537,
+  "latency_ms": 39014,
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqwBCqkBAVjVB3vJG1iJ9ZvWbGPsw6+A6Jk6kBfr4P+2HkuwxdU9Cn0LjNpYoPJrz4ioJ2aKhQ0hkTC9YX37zgf6Fw+COGu0p2BSKThk6xgl+pnZQcx+qd3Gb2JBDCK2xoKXYlDiLtCBtLgC/IkYDG7yfrZs1O63kdQ1YWAkIIDf1XV8tQUVjVVq3+YQ01KyTL0hJJpRFtgtTu4HhyRSCI3cLr+7HHZ5+ZbDKrEPeQ=="
+      }
+     },
+     "function": {
+      "arguments": "{\"change_id\":\"chg_0201\"}",
+      "name": "get_change"
+     },
+     "id": "call_1346311459229101570",
+     "type": "function"
+    }
+   ]
+  },
+  "output_tokens": 24,
+  "text": "",
+  "tool_calls": [
+   {
+    "arguments": {
+     "change_id": "chg_0201"
+    },
+    "id": "call_1346311459229101570",
+    "name": "get_change"
+   }
+  ],
+  "used_fallback": false
+ }
+}

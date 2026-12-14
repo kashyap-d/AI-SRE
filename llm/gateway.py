@@ -28,6 +28,7 @@ from pydantic import BaseModel, ValidationError
 
 from app.settings import Settings, get_settings
 from llm.budget import Budget
+from llm.cassette import Cassette, CassetteMiss, request_key
 from llm.tracing import Tracer, make_tracer
 
 Tier = Literal["fast", "reasoning"]
@@ -147,6 +148,16 @@ def _json_args(raw: str | None) -> dict[str, Any]:
 _FENCE = re.compile(r"^```(?:json)?\s*|\s*```$", re.M)
 
 
+def _recordable(r: LLMResult) -> dict[str, Any]:
+    """What a replay needs, without the model's name (see llm/cassette.py)."""
+    return {
+        "text": r.text, "used_fallback": r.used_fallback, "input_tokens": r.input_tokens,
+        "output_tokens": r.output_tokens, "cost_usd": r.cost_usd, "latency_ms": r.latency_ms,
+        "tool_calls": [{"id": c.id, "name": c.name, "arguments": c.arguments} for c in r.tool_calls],
+        "message": r.message,
+    }  # fmt: skip
+
+
 def parse_json(text: str) -> Any:
     return json.loads(_FENCE.sub("", text.strip()))
 
@@ -159,12 +170,14 @@ class LLMGateway:
         budget: Budget | None = None,
         tracer: Tracer | None = None,
         router: Router | None = None,
+        cassette: Cassette | None = None,
     ) -> None:
         self.settings = settings or get_settings()
         self.deployments = {d.id: d for d in deployments_from(self.settings)}
         self.router = router or build_router(list(self.deployments.values()), self.settings)
         self.budget = budget
         self.tracer = tracer or make_tracer(self.settings)
+        self.cassette = cassette or Cassette(self.settings.llm_cassette)
 
     def _primary(self, tier: Tier) -> Deployment:
         if f"{tier}/primary" not in self.deployments:
@@ -183,6 +196,9 @@ class LLMGateway:
         max_tokens: int = 2048,
         **kw: Any,
     ) -> LLMResult:
+        key = request_key(tier, messages, **kw) if self.cassette.mode != "off" else ""
+        if self.cassette.mode == "replay" or (self.cassette.mode == "record" and self.cassette.has(key)):
+            return await self._replay(key, tier, node, incident_id)
         primary = self._primary(tier)
         if self.budget:
             await self.budget.check(incident_id, node)
@@ -220,7 +236,7 @@ class LLMGateway:
             )
         if self.budget:
             await self.budget.charge(incident_id, cost)
-        return LLMResult(
+        result = LLMResult(
             text,
             tier,
             used.model,
@@ -231,6 +247,32 @@ class LLMGateway:
             latency_ms,
             tool_calls=calls,
             message=msg.model_dump(exclude_none=True),
+        )
+        if self.cassette.mode == "record":
+            self.cassette.save(key, node, messages, _recordable(result))
+        return result
+
+    async def _replay(self, key: str, tier: Tier, node: str, incident_id: UUID | None) -> LLMResult:
+        """Answer from the cassette. Budget checks and charges still apply, so limits behave as in a real run."""
+        if self.budget:
+            await self.budget.check(incident_id, node)
+        try:
+            r = self.cassette.load(key, node)
+        except CassetteMiss as exc:
+            raise LLMUnavailable(str(exc)) from exc
+        if self.budget:
+            await self.budget.charge(incident_id, r["cost_usd"])
+        return LLMResult(
+            r["text"],
+            tier,
+            f"recorded-{tier}",
+            r["used_fallback"],
+            r["input_tokens"],
+            r["output_tokens"],
+            r["cost_usd"],
+            r["latency_ms"],
+            tool_calls=tuple(ToolCall(c["id"], c["name"], c["arguments"]) for c in r["tool_calls"]),
+            message=r["message"],
         )
 
     async def complete_structured(

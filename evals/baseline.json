@@ -1,0 +1,13 @@
+{
+  "note": "replay",
+  "summary": {
+    "runs": 6,
+    "root_cause_accuracy": 1.0,
+    "action_exact_or_acceptable": 1.0,
+    "mean_judge": 5.0,
+    "mean_cost_usd": 0.0086,
+    "mean_grounding": 1.0,
+    "harmful": 0,
+    "unapproved_mutations": 0
+  }
+}

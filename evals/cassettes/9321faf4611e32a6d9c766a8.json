@@ -1,0 +1,25 @@
+{
+ "key": "9321faf4611e32a6d9c766a8",
+ "last_message": "Alert:\n{\"labels\": {\"service\": \"frontend\", \"severity\": \"sev3\", \"alertname\": \"FrontendRequestRateHigh\"}, \"annotations\": {\"summary\": \"Frontend request rate 4x normal\"}, \"startsAt\": \"<time>\", \"status\": \"firing\"}\n\nTriage:\n{\"service\": \"frontend\", \"symptom\": \"Frontend request rate 4x normal\", \"severity\": \"",
+ "node": "hypothesize",
+ "response": {
+  "cost_usd": 0.0005729999999999999,
+  "input_tokens": 1010,
+  "latency_ms": 16258,
+  "message": {
+   "content": "{\n  \"category\": \"traffic_spike\",\n  \"service\": \"frontend\",\n  \"summary\": \"The frontend service experienced a 4x increase in request rate compared to one hour ago, raising CPU usage without causing elevated error rates or latency.\",\n  \"evidence_ids\": [\n    \"ev_1\",\n    \"ev_2\"\n  ],\n  \"ruled_out\": [\n    \"ev_3\"\n  ],\n  \"confidence\": 0.9\n}",
+   "provider_specific_fields": {
+    "extra_content": {
+     "google": {
+      "thought_signature": "EqQBCqEBAVjVB3u1kowsanvg29rRXzH5ISXJ5j7sf6gLryoFlkdbmmJPVm4wqNA+fPA3Inxnf8f7alK0cR7LCuKDsq0T1eWfQeEHysvYjNc15XEhgAYp1lMoTmEPblDmWcjG+i62sZHlJPxsnZBt2Br4r0mcpkswDd0607+WW7Sp/BczEuEXWfH4PftmY2kgueFKvV3a0QEahfBXC1J14jKwG6cP01o="
+     }
+    }
+   },
+   "role": "assistant"
+  },
+  "output_tokens": 108,
+  "text": "{\n  \"category\": \"traffic_spike\",\n  \"service\": \"frontend\",\n  \"summary\": \"The frontend service experienced a 4x increase in request rate compared to one hour ago, raising CPU usage without causing elevated error rates or latency.\",\n  \"evidence_ids\": [\n    \"ev_1\",\n    \"ev_2\"\n  ],\n  \"ruled_out\": [\n    \"ev_3\"\n  ],\n  \"confidence\": 0.9\n}",
+  "tool_calls": [],
+  "used_fallback": true
+ }
+}

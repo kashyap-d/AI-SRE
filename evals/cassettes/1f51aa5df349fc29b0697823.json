@@ -1,0 +1,25 @@
+{
+ "key": "1f51aa5df349fc29b0697823",
+ "last_message": "Alert:\n{\"labels\": {\"service\": \"email\", \"severity\": \"sev3\", \"alertname\": \"EmailMemoryHigh\"}, \"annotations\": {\"summary\": \"email container memory above 80% of limit\"}, \"startsAt\": \"<time>\", \"status\": \"firing\"}",
+ "node": "triage",
+ "response": {
+  "cost_usd": 0.0001573,
+  "input_tokens": 241,
+  "latency_ms": 8296,
+  "message": {
+   "content": "{\"service\": \"email\", \"symptom\": \"email container memory above 80%\", \"severity\": \"sev3\", \"is_noise\": false}",
+   "provider_specific_fields": {
+    "extra_content": {
+     "google": {
+      "thought_signature": "EqMBCqABAVjVB3su7EiORAE4jBIWM/aNKFQltvWB3II7+Ob1BdfsC6X/ADefVQnnDe12eTSGDyfgIX9AKh9+8hzwLDFm2xfQycYgKzgxS17g2vjSXm9YrVC1ajP5szdFb+6dKKvoIKuQ2ZXK0ydZLRq4fvPaJQvWTBTaD1IbaxULRJcINuQrB0I/9PbJo0q8YFsRuBQgLzD9I8XRL0WCjDV68BHXXA=="
+     }
+    }
+   },
+   "role": "assistant"
+  },
+  "output_tokens": 34,
+  "text": "{\"service\": \"email\", \"symptom\": \"email container memory above 80%\", \"severity\": \"sev3\", \"is_noise\": false}",
+  "tool_calls": [],
+  "used_fallback": false
+ }
+}

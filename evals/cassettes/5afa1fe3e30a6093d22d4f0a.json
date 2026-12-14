@@ -1,0 +1,25 @@
+{
+ "key": "5afa1fe3e30a6093d22d4f0a",
+ "last_message": "Alert:\n{\"labels\": {\"service\": \"fraud-detection\", \"severity\": \"sev3\", \"alertname\": \"KafkaConsumerLagHigh\"}, \"annotations\": {\"summary\": \"fraud-detection consumer lag on topic orders above 1000 messages\"}, \"startsAt\": \"<time>\", \"status\": \"firing\"}",
+ "node": "triage",
+ "response": {
+  "cost_usd": 0.0001847,
+  "input_tokens": 249,
+  "latency_ms": 831,
+  "message": {
+   "content": "{\"service\": \"fraud-detection\", \"symptom\": \"fraud-detection consumer lag on topic orders above 1000 messages\", \"severity\": \"sev3\", \"is_noise\": false}",
+   "provider_specific_fields": {
+    "extra_content": {
+     "google": {
+      "thought_signature": "EqMBCqABAVjVB3tD/b1no+L9VOrSU8VBwfqxJHD2nft7eRMU7P/IZjgX2YAgIj+nH4Jq4BeN7pENSQR6SGagAPHjkjhEeYajH36EzCHtBz8cou3EQTVgaQwNR1yaE/SqNtBmsnqlHCMzdMWiO872R5MVmipfO75UlUT+y3KA/ixlZiJ6pdN0XEqmp3ndcrzKs/F0xc8N5jIf5x9RchhnVqnbX1vmzg=="
+     }
+    }
+   },
+   "role": "assistant"
+  },
+  "output_tokens": 44,
+  "text": "{\"service\": \"fraud-detection\", \"symptom\": \"fraud-detection consumer lag on topic orders above 1000 messages\", \"severity\": \"sev3\", \"is_noise\": false}",
+  "tool_calls": [],
+  "used_fallback": false
+ }
+}

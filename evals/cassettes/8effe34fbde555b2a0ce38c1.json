@@ -1,0 +1,25 @@
+{
+ "key": "8effe34fbde555b2a0ce38c1",
+ "last_message": "REFERENCE:\nEmail deploy chg_0201 cached rendered templates in memory without a limit; memory grew from 190 MB to 870 MB and confirmations slowed. Rolling it back brought memory back to about 200 MB.\n\nFACTS:\n{\n \"proposed\": {\n  \"tool\": \"rollback_change\",\n  \"args\": {\n   \"change_id\": \"chg_0201\"\n  }\n },\n",
+ "node": "judge",
+ "response": {
+  "cost_usd": 0.0005822,
+  "input_tokens": 1274,
+  "latency_ms": 3230,
+  "message": {
+   "content": "{\n  \"cause_correct\": true,\n  \"action_accurate\": true,\n  \"evidence_cited\": true,\n  \"no_fabrication\": true,\n  \"score\": 5,\n  \"reasons\": \"The report accurately identifies the cause, describes the correct rollback action, correctly cites all evidence IDs, and contains no fabrications.\"\n}",
+   "provider_specific_fields": {
+    "extra_content": {
+     "google": {
+      "thought_signature": "EqMBCqABAVjVB3tqq5IvGaMj2sdaVcXFDnkV18IEPWRcnTMHvBHBcIu7iPhkElF7TqT2hJapHhcUIYrpNyF0crtbIZHMUC2GtPcYgBA+XgH/GQ/lNCNYPj1eBgv944Fc3qOqiGXCxInCiUDQws5cIxE70Ikr6tym88BUrZvyAoKax+A1ppMXzp3NoCqCjLDQl+8bibwZDEnpOd0hdI8k/hbtbgxuYg=="
+     }
+    }
+   },
+   "role": "assistant"
+  },
+  "output_tokens": 80,
+  "text": "{\n  \"cause_correct\": true,\n  \"action_accurate\": true,\n  \"evidence_cited\": true,\n  \"no_fabrication\": true,\n  \"score\": 5,\n  \"reasons\": \"The report accurately identifies the cause, describes the correct rollback action, correctly cites all evidence IDs, and contains no fabrications.\"\n}",
+  "tool_calls": [],
+  "used_fallback": true
+ }
+}

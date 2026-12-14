@@ -1,0 +1,25 @@
+{
+ "key": "a3855456c0c6e4fde4537063",
+ "last_message": "Alert:\n{\"labels\": {\"service\": \"frontend\", \"severity\": \"sev3\", \"alertname\": \"FrontendRequestRateHigh\"}, \"annotations\": {\"summary\": \"Frontend request rate 4x normal\"}, \"startsAt\": \"<time>\", \"status\": \"firing\"}",
+ "node": "triage",
+ "response": {
+  "cost_usd": 0.00015670000000000001,
+  "input_tokens": 239,
+  "latency_ms": 5463,
+  "message": {
+   "content": "{\"service\": \"frontend\", \"symptom\": \"Frontend request rate 4x normal\", \"severity\": \"sev3\", \"is_noise\": false}",
+   "provider_specific_fields": {
+    "extra_content": {
+     "google": {
+      "thought_signature": "EqQBCqEBAVjVB3sOEJSnAOI4ehhn3OFdYFsQr7qP0NI9Nj9pHAuRHb+V9bUwXUocaXfXieqMO9gZrLFg3KC/r+QTq88pqjH4yWbHnMxGMmoypXGa90Hv48qR67AwcXa8x6+1IUVohpFfX3d0OGkO5vHDF/ZVdOwVVUO9ES8/pkARsK9Jk3rXUFZTJ0xkHCF5AkP/vznzEV1RKr7HQLa5bOOMvUJfUwQ="
+     }
+    }
+   },
+   "role": "assistant"
+  },
+  "output_tokens": 34,
+  "text": "{\"service\": \"frontend\", \"symptom\": \"Frontend request rate 4x normal\", \"severity\": \"sev3\", \"is_noise\": false}",
+  "tool_calls": [],
+  "used_fallback": false
+ }
+}

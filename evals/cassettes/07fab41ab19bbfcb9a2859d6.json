@@ -1,0 +1,25 @@
+{
+ "key": "07fab41ab19bbfcb9a2859d6",
+ "last_message": "Alert:\n{\"labels\": {\"service\": \"fraud-detection\", \"severity\": \"sev3\", \"alertname\": \"KafkaConsumerLagHigh\"}, \"annotations\": {\"summary\": \"fraud-detection consumer lag on topic orders above 1000 messages\"}, \"startsAt\": \"<time>\", \"status\": \"firing\"}\n\nTriage:\n{\"service\": \"fraud-detection\", \"symptom\": \"fra",
+ "node": "hypothesize",
+ "response": {
+  "cost_usd": 0.0007093,
+  "input_tokens": 1181,
+  "latency_ms": 3485,
+  "message": {
+   "content": "{\n  \"category\": \"bad_change\",\n  \"service\": \"fraud-detection\",\n  \"summary\": \"The fraud-detection service is experiencing high consumer lag on the orders topic because a recent deployment introduced synchronous calls to score each order. This increased processing latency per message from 45ms to over 3000ms, causing the consumer to fall behind the message production rate.\",\n  \"evidence_ids\": [\n    \"ev_1\",\n    \"ev_2\",\n    \"ev_3\",\n    \"ev_4\"\n  ],\n  \"ruled_out\": [],\n  \"confidence\": 0.9\n}",
+   "provider_specific_fields": {
+    "extra_content": {
+     "google": {
+      "thought_signature": "EqQBCqEBAVjVB3tl1R0JVVfpUwC9CzZYSV4UtSlEUA6P0YMWE8fZFQCyurxS+yaN1H3qPNlRsQWBN1JqnzEKunhrt4/eQPgf1n1Y37CHI4MS7hg4FLbTZ4WbTHT7nYFOw6PnnyPwGu62tJ1NPFDbo7sgjqWQyNiwA6Q1m+wbVXim58pu0ULO7yxa/AcRFDpJVrdL4rV4pgfywiU0N56LEXacA/zrrgk="
+     }
+    }
+   },
+   "role": "assistant"
+  },
+  "output_tokens": 142,
+  "text": "{\n  \"category\": \"bad_change\",\n  \"service\": \"fraud-detection\",\n  \"summary\": \"The fraud-detection service is experiencing high consumer lag on the orders topic because a recent deployment introduced synchronous calls to score each order. This increased processing latency per message from 45ms to over 3000ms, causing the consumer to fall behind the message production rate.\",\n  \"evidence_ids\": [\n    \"ev_1\",\n    \"ev_2\",\n    \"ev_3\",\n    \"ev_4\"\n  ],\n  \"ruled_out\": [],\n  \"confidence\": 0.9\n}",
+  "tool_calls": [],
+  "used_fallback": true
+ }
+}

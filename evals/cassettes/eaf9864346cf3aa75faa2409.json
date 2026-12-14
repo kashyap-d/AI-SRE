@@ -1,0 +1,40 @@
+{
+ "key": "eaf9864346cf3aa75faa2409",
+ "last_message": "Alert:\n{\"labels\": {\"service\": \"fraud-detection\", \"severity\": \"sev3\", \"alertname\": \"KafkaConsumerLagHigh\"}, \"annotations\": {\"summary\": \"fraud-detection consumer lag on topic orders above 1000 messages\"}, \"startsAt\": \"<time>\", \"status\": \"firing\"}\n\nTriage:\n{\"service\": \"fraud-detection\", \"symptom\": \"fra",
+ "node": "investigate",
+ "response": {
+  "cost_usd": 0.0006737,
+  "input_tokens": 2079,
+  "latency_ms": 742,
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqMBCqABAVjVB3vjkfU9KfvTrq00gP8tqCCa9pfpKXdjo3vUWD1fwuWVZVLywBDxHDfWZxvyqOeAajwdg//NJ8kJIAoNitu2lbDUwvqBy14Iteii3mqqQ5G1VofU/gYus8Yf4ut6UAHGXb36PXjBA7IVQa4CiPGkIJhIAsB4DgqqbP+bknPdnf50pTwqk/6Okl/lk0wz6DyWRCPVQGhxxKXiSdBitA=="
+      }
+     },
+     "function": {
+      "arguments": "{\"service\":\"fraud-detection\"}",
+      "name": "get_service_health"
+     },
+     "id": "call_14636935417468469836",
+     "type": "function"
+    }
+   ]
+  },
+  "output_tokens": 20,
+  "text": "",
+  "tool_calls": [
+   {
+    "arguments": {
+     "service": "fraud-detection"
+    },
+    "id": "call_14636935417468469836",
+    "name": "get_service_health"
+   }
+  ],
+  "used_fallback": true
+ }
+}

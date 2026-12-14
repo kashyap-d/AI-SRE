@@ -1,0 +1,25 @@
+{
+ "key": "fedd5ef2e52aed8c632e3f38",
+ "last_message": "Alert:\n{\"labels\": {\"service\": \"checkout\", \"severity\": \"sev2\", \"alertname\": \"CheckoutErrorRateHigh\"}, \"annotations\": {\"summary\": \"Checkout error rate above 5%\"}, \"startsAt\": \"<time>\", \"status\": \"firing\"}\n\nTriage:\n{\"service\": \"checkout\", \"symptom\": \"checkout error rate above 5%\", \"severity\": \"sev2\", \"",
+ "node": "hypothesize",
+ "response": {
+  "cost_usd": 0.0007042000000000001,
+  "input_tokens": 1339,
+  "latency_ms": 1115,
+  "message": {
+   "content": "{\n  \"category\": \"bad_change\",\n  \"service\": \"payment\",\n  \"summary\": \"The checkout error rate spiked due to failures in the payment service, where a recent deployment switching to the v3 SDK introduced card charging errors with invalid tokens.\",\n  \"evidence_ids\": [\n    \"ev_1\",\n    \"ev_2\",\n    \"ev_3\",\n    \"ev_4\",\n    \"ev_5\"\n  ],\n  \"ruled_out\": [],\n  \"confidence\": 0.9\n}",
+   "provider_specific_fields": {
+    "extra_content": {
+     "google": {
+      "thought_signature": "EqQBCqEBAVjVB3tdt1/eyuwHCQIEi2QqoD47mZJZdqVlZvoT2hnv83i2OYnrvMYi8qzBeItZzwzwgBkNoon76aQrzIodvPZn6UdeuiUomfSsw20ai4HZIYvIC2+XSxVsGtXC3M78YwX6kqdei+fpHAMUvmlGY1CYMMJwirF5RXJnhCjI/owI+SO4zduLobb2/gf1dvpOdqRIOXQK7CoMP19j1dJ0A0w="
+     }
+    }
+   },
+   "role": "assistant"
+  },
+  "output_tokens": 121,
+  "text": "{\n  \"category\": \"bad_change\",\n  \"service\": \"payment\",\n  \"summary\": \"The checkout error rate spiked due to failures in the payment service, where a recent deployment switching to the v3 SDK introduced card charging errors with invalid tokens.\",\n  \"evidence_ids\": [\n    \"ev_1\",\n    \"ev_2\",\n    \"ev_3\",\n    \"ev_4\",\n    \"ev_5\"\n  ],\n  \"ruled_out\": [],\n  \"confidence\": 0.9\n}",
+  "tool_calls": [],
+  "used_fallback": true
+ }
+}

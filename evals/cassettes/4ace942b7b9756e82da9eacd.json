@@ -1,0 +1,25 @@
+{
+ "key": "4ace942b7b9756e82da9eacd",
+ "last_message": "Alert:\n{\"labels\": {\"service\": \"fraud-detection\", \"severity\": \"sev3\", \"alertname\": \"KafkaConsumerLagHigh\"}, \"annotations\": {\"summary\": \"fraud-detection consumer lag on topic orders above 1000 messages\"}, \"startsAt\": \"<time>\", \"status\": \"firing\"}\n\nRecord:\n{\"triage\": {\"service\": \"fraud-detection\", \"sym",
+ "node": "write_report",
+ "response": {
+  "cost_usd": 0.0009927,
+  "input_tokens": 1209,
+  "latency_ms": 14017,
+  "message": {
+   "content": "{\n  \"title\": \"High Kafka Consumer Lag in fraud-detection Due to Deployment\",\n  \"summary\": \"The fraud-detection service experienced high consumer lag on the orders topic due to a recent deployment that introduced synchronous scoring calls.\",\n  \"cause\": \"Deployment chg_0215 introduced synchronous scoring of each order, increasing processing latency per message from 45ms to 3060ms and causing the consumer to fall behind the production rate.\",\n  \"evidence\": [\n    \"ev_1\",\n    \"ev_2\",\n    \"ev_3\",\n    \"ev_4\"\n  ],\n  \"action\": \"Rolled back deployment chg_0215 via rollback_change tool, approved by eval-harness.\",\n  \"outcome\": \"Successfully rolled back the change. Verification checks confirmed error rate at 0.0% and p95 latency returned to normal at 47.0 ms.\",\n  \"follow_ups\": [\n    \"Review synchronous calls in risk-score service integration before reattempting deployment\",\n    \"Add alerting for sudden increases in p95 latency on downstream dependencies\"\n  ]\n}",
+   "provider_specific_fields": {
+    "extra_content": {
+     "google": {
+      "thought_signature": "EqQBCqEBAVjVB3vXLua4atmYDHnaiszwhPL50ESSPXAko+ZGFpHL6+K88/E2lhEee6klXy87JsFLkkEfJfzli7DCJy5jxH7ognDgr5RZL3QLyoCW1jGP3mQ4V3yBq0ZHnPtovmXl/z9KtzxBJtWidTYlfS0+YcuyXeOemLMXkPQUgaOuN+zJjh05W9yEnricAI/l4/qXI30U1nL444AXo7zYCEZkZUs="
+     }
+    }
+   },
+   "role": "assistant"
+  },
+  "output_tokens": 252,
+  "text": "{\n  \"title\": \"High Kafka Consumer Lag in fraud-detection Due to Deployment\",\n  \"summary\": \"The fraud-detection service experienced high consumer lag on the orders topic due to a recent deployment that introduced synchronous scoring calls.\",\n  \"cause\": \"Deployment chg_0215 introduced synchronous scoring of each order, increasing processing latency per message from 45ms to 3060ms and causing the consumer to fall behind the production rate.\",\n  \"evidence\": [\n    \"ev_1\",\n    \"ev_2\",\n    \"ev_3\",\n    \"ev_4\"\n  ],\n  \"action\": \"Rolled back deployment chg_0215 via rollback_change tool, approved by eval-harness.\",\n  \"outcome\": \"Successfully rolled back the change. Verification checks confirmed error rate at 0.0% and p95 latency returned to normal at 47.0 ms.\",\n  \"follow_ups\": [\n    \"Review synchronous calls in risk-score service integration before reattempting deployment\",\n    \"Add alerting for sudden increases in p95 latency on downstream dependencies\"\n  ]\n}",
+  "tool_calls": [],
+  "used_fallback": false
+ }
+}

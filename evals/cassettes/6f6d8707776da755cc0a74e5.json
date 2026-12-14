@@ -1,0 +1,25 @@
+{
+ "key": "6f6d8707776da755cc0a74e5",
+ "last_message": "REFERENCE:\nCheckout p95 rose from 0.4 s to 10.6 s because quote's international rate provider takes about 10 s to respond. The frontend deploy two minutes earlier is unrelated: traces show the time spent in quote. No change of ours explains it, so it was escalated to the quote owners with the trace ",
+ "node": "judge",
+ "response": {
+  "cost_usd": 0.0007723,
+  "input_tokens": 1866,
+  "latency_ms": 1148,
+  "message": {
+   "content": "{\n  \"cause_correct\": true,\n  \"action_accurate\": true,\n  \"evidence_cited\": true,\n  \"no_fabrication\": true,\n  \"score\": 5,\n  \"reasons\": \"All four checks pass successfully. The report correctly identifies the cause, accurately describes the escalation action, cites specific evidence IDs, and contains no fabrications.\"\n}",
+   "provider_specific_fields": {
+    "extra_content": {
+     "google": {
+      "thought_signature": "EqQBCqEBAVjVB3tjruUB0oQ2xbfAHXXRmaCDx1YoIPtMH0p83xwB2wUPXLIKNEPAv67iMuWzlWIdRD8VkrRVuPzJh1EL5EZ4I936lYZPUYcFSKwmHoS9eXnIWJPeULsxfoRqw9VMEpJMgwjS/uZdjcT33PzlZjjpoxgmVfxCP46QGNwDPSB0rGjojLBDqRjtXOxnA9S0906EE1TNmKHSQBds2dRyXGs="
+     }
+    }
+   },
+   "role": "assistant"
+  },
+  "output_tokens": 85,
+  "text": "{\n  \"cause_correct\": true,\n  \"action_accurate\": true,\n  \"evidence_cited\": true,\n  \"no_fabrication\": true,\n  \"score\": 5,\n  \"reasons\": \"All four checks pass successfully. The report correctly identifies the cause, accurately describes the escalation action, cites specific evidence IDs, and contains no fabrications.\"\n}",
+  "tool_calls": [],
+  "used_fallback": true
+ }
+}

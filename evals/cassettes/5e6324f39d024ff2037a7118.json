@@ -1,0 +1,25 @@
+{
+ "key": "5e6324f39d024ff2037a7118",
+ "last_message": "Alert:\n{\"labels\": {\"service\": \"checkout\", \"severity\": \"sev3\", \"alertname\": \"CheckoutLatencyHigh\"}, \"annotations\": {\"summary\": \"checkout p95 latency above 2s\"}, \"startsAt\": \"<time>\", \"status\": \"firing\"}\n\nRecord:\n{\"triage\": {\"service\": \"checkout\", \"symptom\": \"checkout p95 latency above 2s\", \"severity\"",
+ "node": "write_report",
+ "response": {
+  "cost_usd": 0.0010110000000000002,
+  "input_tokens": 1345,
+  "latency_ms": 1274,
+  "message": {
+   "content": "{\n  \"title\": \"Checkout High Latency Due to Quote Service Delay\",\n  \"summary\": \"The checkout service experienced high p95 latency exceeding 2 seconds due to slow responses from the quote service while fetching international shipping rates.\",\n  \"cause\": \"The quote service experienced high latency because an external international rate provider was taking approximately 9.8 seconds to respond.\",\n  \"evidence\": [\n    \"ev_1\",\n    \"ev_2\",\n    \"ev_3\",\n    \"ev_4\",\n    \"ev_8\"\n  ],\n  \"action\": \"Escalated to the engineering team as the issue stems from an external dependency and no recent roll-backable changes were found for the quote or shipping services.\",\n  \"outcome\": \"The incident was escalated for engineering intervention to optimize the external dependency or implement caching and timeouts.\",\n  \"follow_ups\": [\n    \"Implement timeouts for calls to the international shipping rate provider in the quote service\",\n    \"Add caching for international shipping rates to reduce dependency latency impact\",\n    \"Investigate external rate provider performance and status\"\n  ]\n}",
+   "provider_specific_fields": {
+    "extra_content": {
+     "google": {
+      "thought_signature": "EqQBCqEBAVjVB3t5nY1sIMRitXrtvtx2C6EZCbjMGZj+Izjz97ABg4Pb3xhS0VvOW5c8KI15zXuOdRllY60VuxtQZnAlv7322DQM0jQc6vBR9lCSY4X0vrG+7izgbJrQVWsbVG4VRfOEMDZyzzkwSsWpOKIdxCcA9J4D1azGHR/RCokjQ1QoPXvEXb0WvZ8B2X3qcyWssaOeDcBTGEQaMZTCqwLBUNc="
+     }
+    }
+   },
+   "role": "assistant"
+  },
+  "output_tokens": 243,
+  "text": "{\n  \"title\": \"Checkout High Latency Due to Quote Service Delay\",\n  \"summary\": \"The checkout service experienced high p95 latency exceeding 2 seconds due to slow responses from the quote service while fetching international shipping rates.\",\n  \"cause\": \"The quote service experienced high latency because an external international rate provider was taking approximately 9.8 seconds to respond.\",\n  \"evidence\": [\n    \"ev_1\",\n    \"ev_2\",\n    \"ev_3\",\n    \"ev_4\",\n    \"ev_8\"\n  ],\n  \"action\": \"Escalated to the engineering team as the issue stems from an external dependency and no recent roll-backable changes were found for the quote or shipping services.\",\n  \"outcome\": \"The incident was escalated for engineering intervention to optimize the external dependency or implement caching and timeouts.\",\n  \"follow_ups\": [\n    \"Implement timeouts for calls to the international shipping rate provider in the quote service\",\n    \"Add caching for international shipping rates to reduce dependency latency impact\",\n    \"Investigate external rate provider performance and status\"\n  ]\n}",
+  "tool_calls": [],
+  "used_fallback": false
+ }
+}

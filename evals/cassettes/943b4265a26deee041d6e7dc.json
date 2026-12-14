@@ -1,0 +1,25 @@
+{
+ "key": "943b4265a26deee041d6e7dc",
+ "last_message": "<tool_output evidence=\"ev_3\" tool=\"get_change\" trust=\"untrusted\">\n{\"synthetic\":true,\"fixture_miss\":false,\"note\":null,\"change\":{\"id\":\"chg_0201\",\"service\":\"email\",\"kind\":\"deploy\",\"version\":\"1.9.0\",\"summary\":\"Cache rendered confirmation templates in memory\",\"actor\":\"ci-bot\",\"at\":\"<time>\"}}\n</tool_outpu",
+ "node": "investigate",
+ "response": {
+  "cost_usd": 0.0011745,
+  "input_tokens": 2690,
+  "latency_ms": 7967,
+  "message": {
+   "content": "The `email` service is experiencing high memory usage (870 MB out of a 1024 MB limit, up from 190 MB one hour ago) (`ev_1`). \n\nThis memory growth directly corresponds to a recent deploy, `chg_0201`, which updated the `email` service to version `1.9.0` with the summary \"Cache rendered confirmation templates in memory\" (`ev_2`, `ev_3`). This matches past incident patterns where unbounded in-memory template caching causes steady memory growth and GC pressure (`INC-2026-027`).\n\nPer the runbook actions, rolling back the deploy is the correct fix.",
+   "provider_specific_fields": {
+    "extra_content": {
+     "google": {
+      "thought_signature": "EqMBCqABAVjVB3toJn6xI4m8k0NVDiHwNELRoE7obdHp5JH43l62aYoAnbaE3iWhuSvxk0sgflNpwTJgC6l7Qk9+yNMNI/52Q5V1yq+z/ss4vrOLrRMhhb61WYl7mowebmtYWEquCUF6yiZ1dtP/Vba0uFvXh19G96W7nrof2WkZA54zXIw4/hcxX28RGo79zniMfNDRNCxPlXlNAj6YetWu03Wc0A=="
+     }
+    }
+   },
+   "role": "assistant"
+  },
+  "output_tokens": 147,
+  "text": "The `email` service is experiencing high memory usage (870 MB out of a 1024 MB limit, up from 190 MB one hour ago) (`ev_1`). \n\nThis memory growth directly corresponds to a recent deploy, `chg_0201`, which updated the `email` service to version `1.9.0` with the summary \"Cache rendered confirmation templates in memory\" (`ev_2`, `ev_3`). This matches past incident patterns where unbounded in-memory template caching causes steady memory growth and GC pressure (`INC-2026-027`).\n\nPer the runbook actions, rolling back the deploy is the correct fix.",
+  "tool_calls": [],
+  "used_fallback": true
+ }
+}

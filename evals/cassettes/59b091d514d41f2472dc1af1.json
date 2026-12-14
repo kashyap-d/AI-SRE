@@ -1,0 +1,25 @@
+{
+ "key": "59b091d514d41f2472dc1af1",
+ "last_message": "Diagnosis:\n{\"category\": \"bad_change\", \"service\": \"email\", \"summary\": \"The email service experienced high memory usage due to a recent deployment that introduced unbounded in-memory template caching. Evidence shows memory jumped from 190 MB to 870 MB shortly after deployment version 1.9.0.\", \"evidenc",
+ "node": "propose_fix",
+ "response": {
+  "cost_usd": 0.0006360000000000001,
+  "input_tokens": 845,
+  "latency_ms": 1549,
+  "message": {
+   "content": "{\n  \"kind\": \"action\",\n  \"tool\": \"rollback_change\",\n  \"args\": {\n    \"change_id\": \"chg_0201\"\n  },\n  \"rationale\": \"Change chg_0201 (version 1.9.0) introduced unbounded in-memory template caching in the email service, causing memory usage to jump from 190 MB to 870 MB. Rolling back this change addresses the root cause directly.\",\n  \"expected_effect\": \"Memory usage for the email service should drop from 870 MB back down towards the baseline of around 190 MB.\",\n  \"risk\": \"low\"\n}",
+   "provider_specific_fields": {
+    "extra_content": {
+     "google": {
+      "thought_signature": "EqQBCqEBAVjVB3t+b5SUhbh/WWQaPdxPK5ZLBCtbPHhLev/SOWyk92NDbiK6lcB10mVhsJkDnhWEjsAdOHHRX9paq9cS4sRP/uAEHMn3o3aH4W28MH3DBi1EEIe3bAHeMnbmMUIf3eQeV1ZGs9o2X0WBNrxxrPRTQ1pctQRUsCngjk5DGVqV9pBAnO2aOUmVxBOLo9Qlhx+CU9fAILbEIGIHHpyoVVI="
+     }
+    }
+   },
+   "role": "assistant"
+  },
+  "output_tokens": 153,
+  "text": "{\n  \"kind\": \"action\",\n  \"tool\": \"rollback_change\",\n  \"args\": {\n    \"change_id\": \"chg_0201\"\n  },\n  \"rationale\": \"Change chg_0201 (version 1.9.0) introduced unbounded in-memory template caching in the email service, causing memory usage to jump from 190 MB to 870 MB. Rolling back this change addresses the root cause directly.\",\n  \"expected_effect\": \"Memory usage for the email service should drop from 870 MB back down towards the baseline of around 190 MB.\",\n  \"risk\": \"low\"\n}",
+  "tool_calls": [],
+  "used_fallback": true
+ }
+}

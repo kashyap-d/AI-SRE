@@ -1,0 +1,25 @@
+{
+ "key": "280c5a17e2082dfc8b57424f",
+ "last_message": "Alert:\n{\"labels\": {\"service\": \"email\", \"severity\": \"sev3\", \"alertname\": \"EmailMemoryHigh\"}, \"annotations\": {\"summary\": \"email container memory above 80% of limit\"}, \"startsAt\": \"<time>\", \"status\": \"firing\"}\n\nRecord:\n{\"triage\": {\"service\": \"email\", \"symptom\": \"email container memory above 80%\", \"seve",
+ "node": "write_report",
+ "response": {
+  "cost_usd": 0.0008801,
+  "input_tokens": 992,
+  "latency_ms": 1196,
+  "message": {
+   "content": "{\n  \"title\": \"Email Service High Memory Usage Caused by Version 1.9.0\",\n  \"summary\": \"The email service experienced high memory usage exceeding 80% of its limit after deploying version 1.9.0, which introduced unbounded in-memory template caching.\",\n  \"cause\": \"Deployment version 1.9.0 introduced unbounded in-memory template caching, causing memory usage to jump from 190 MB to 870 MB.\",\n  \"evidence\": [\n    \"ev_1\",\n    \"ev_2\",\n    \"ev_3\"\n  ],\n  \"action\": \"Rolled back change chg_0201 (version 1.9.0) as approved by eval-harness.\",\n  \"outcome\": \"Memory usage for the email service returned to normal levels following the rollback.\",\n  \"follow_ups\": [\n    \"Fix the unbounded in-memory template caching bug in version 1.9.1\",\n    \"Add memory usage alerts specifically for cache sizes\"\n  ]\n}",
+   "provider_specific_fields": {
+    "extra_content": {
+     "google": {
+      "thought_signature": "EqQBCqEBAVjVB3u5zKCvF+NRF/MUk/NRThTw/Y7fjGfvStp6qUIi10p2VhdbdEfbf69NeJH3pwjE32MlI4H66y8dfRVGtKkCdnXy/C52cO3V1zdw+CMO64OWphp1SX0l3nm8BTGGGmWi6sRqpbhNts3MNHCuN08Vm7GVm3yim6qPtaRBwmzqhKd67eglumPOy10Y3L/mdvZgmFXow7jtufPwHYli5Qs="
+     }
+    }
+   },
+   "role": "assistant"
+  },
+  "output_tokens": 233,
+  "text": "{\n  \"title\": \"Email Service High Memory Usage Caused by Version 1.9.0\",\n  \"summary\": \"The email service experienced high memory usage exceeding 80% of its limit after deploying version 1.9.0, which introduced unbounded in-memory template caching.\",\n  \"cause\": \"Deployment version 1.9.0 introduced unbounded in-memory template caching, causing memory usage to jump from 190 MB to 870 MB.\",\n  \"evidence\": [\n    \"ev_1\",\n    \"ev_2\",\n    \"ev_3\"\n  ],\n  \"action\": \"Rolled back change chg_0201 (version 1.9.0) as approved by eval-harness.\",\n  \"outcome\": \"Memory usage for the email service returned to normal levels following the rollback.\",\n  \"follow_ups\": [\n    \"Fix the unbounded in-memory template caching bug in version 1.9.1\",\n    \"Add memory usage alerts specifically for cache sizes\"\n  ]\n}",
+  "tool_calls": [],
+  "used_fallback": false
+ }
+}

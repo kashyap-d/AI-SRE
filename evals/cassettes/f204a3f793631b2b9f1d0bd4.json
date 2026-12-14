@@ -1,0 +1,25 @@
+{
+ "key": "f204a3f793631b2b9f1d0bd4",
+ "last_message": "Alert:\n{\"labels\": {\"service\": \"checkout\", \"severity\": \"sev3\", \"alertname\": \"CheckoutLatencyHigh\"}, \"annotations\": {\"summary\": \"checkout p95 latency above 2s\"}, \"startsAt\": \"<time>\", \"status\": \"firing\"}\n\nTriage:\n{\"service\": \"checkout\", \"symptom\": \"checkout p95 latency above 2s\", \"severity\": \"sev3\", \"",
+ "node": "hypothesize",
+ "response": {
+  "cost_usd": 0.0008036,
+  "input_tokens": 1512,
+  "latency_ms": 1472,
+  "message": {
+   "content": "{\n  \"category\": \"dependency_down\",\n  \"service\": \"quote\",\n  \"summary\": \"The checkout service experienced high latency due to slow responses from the quote service. Trace and log analysis show that the quote service spends about 9.9 seconds fetching international shipping rates.\",\n  \"evidence_ids\": [\n    \"ev_1\",\n    \"ev_2\",\n    \"ev_3\",\n    \"ev_4\",\n    \"ev_8\"\n  ],\n  \"ruled_out\": [\n    \"chg_0221\"\n  ],\n  \"confidence\": 0.9\n}",
+   "provider_specific_fields": {
+    "extra_content": {
+     "google": {
+      "thought_signature": "EqQBCqEBAVjVB3vntBzDqb+KPwe4nVY8DB5BFpauBFH7RdxTZ33URW4dV1O/XfJxgEZDdpEwmyoR5prPDH0KS4HLar66gHW16+D8PQB877Rg1ZiAfCQMswIojlTdVFABQ80FRaGsVu5LoM3l9Rsqq8kuzoZaild3ZrLls+AJ72+PeDFOB9fOEnclix+tDhtDjlFBenuVuqG7UTJZ98SPviVxTUGKUns="
+     }
+    }
+   },
+   "role": "assistant"
+  },
+  "output_tokens": 140,
+  "text": "{\n  \"category\": \"dependency_down\",\n  \"service\": \"quote\",\n  \"summary\": \"The checkout service experienced high latency due to slow responses from the quote service. Trace and log analysis show that the quote service spends about 9.9 seconds fetching international shipping rates.\",\n  \"evidence_ids\": [\n    \"ev_1\",\n    \"ev_2\",\n    \"ev_3\",\n    \"ev_4\",\n    \"ev_8\"\n  ],\n  \"ruled_out\": [\n    \"chg_0221\"\n  ],\n  \"confidence\": 0.9\n}",
+  "tool_calls": [],
+  "used_fallback": true
+ }
+}

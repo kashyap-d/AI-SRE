@@ -1,0 +1,41 @@
+{
+ "key": "a9c2d4cdba94ec6c4cbca597",
+ "last_message": "<tool_output evidence=\"ev_4\" tool=\"list_changes\" trust=\"untrusted\">\n{\"synthetic\":true,\"fixture_miss\":false,\"note\":null,\"service\":\"payment\",\"since\":\"2h\",\"changes\":[{\"id\":\"chg_0192\",\"service\":\"payment\",\"kind\":\"deploy\",\"version\":\"2.4.1\",\"summary\":\"Switch card processor client to v3 SDK\",\"actor\":\"ci-bot",
+ "node": "investigate",
+ "response": {
+  "cost_usd": 0.0009623,
+  "input_tokens": 3016,
+  "latency_ms": 2063,
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqMBCqABAVjVB3uBsgiYpxmWFXs5t0ajWUqj7VNhz3a/l3EcpSVgEAon49sGOvL4ZexC2jW9OKtemqexY4D+vOFpeXwUcWLF9HpIWfOw3k69+MjVgiTzoiBr+tFFZjrdGbQsXUibpDofXHgDS+/p/T03oQHKPcEIcFl5zvBe8AMLPF45MhR2/f6tA5+NX7JkWxIm6jGt50hzDhCzAevA/yvP/U7zdQ=="
+      }
+     },
+     "function": {
+      "arguments": "{\"service\":\"payment\",\"query\":\"invalid token\"}",
+      "name": "search_logs"
+     },
+     "id": "call_11622878430157197242",
+     "type": "function"
+    }
+   ]
+  },
+  "output_tokens": 23,
+  "text": "",
+  "tool_calls": [
+   {
+    "arguments": {
+     "query": "invalid token",
+     "service": "payment"
+    },
+    "id": "call_11622878430157197242",
+    "name": "search_logs"
+   }
+  ],
+  "used_fallback": true
+ }
+}

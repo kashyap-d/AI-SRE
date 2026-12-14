@@ -1,0 +1,41 @@
+{
+ "key": "20e9389e20b20d2d91c7eb94",
+ "last_message": "<tool_output evidence=\"ev_3\" tool=\"list_changes\" trust=\"untrusted\">\n{\"synthetic\":true,\"fixture_miss\":false,\"note\":null,\"service\":\"frontend\",\"since\":\"2h\",\"changes\":[]}\n</tool_output>",
+ "node": "investigate",
+ "response": {
+  "cost_usd": 0.0008152,
+  "input_tokens": 2534,
+  "latency_ms": 1366,
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3thQHPyqIZD/XUiqMr07LxsycNdhqBmkJ3Lgcq4omAju4CBEjKc/RgTVc/J+PsfRZD3SO9BAyss+5c4anq907GN0X32J3if2PggQN21gEuOcAPPrrYq4Qsd7G74AVxP/0AtQtBeoON82RQVw6IXs9cGDW8qBzMnceolGQOSNZYAFMxnHUp1HH0CcNsxVuvaL5UVZE4bjrNEff/c7uU="
+      }
+     },
+     "function": {
+      "arguments": "{\"service\":\"frontend\",\"query\":\"campaign\"}",
+      "name": "search_logs"
+     },
+     "id": "call_17770799011365210810",
+     "type": "function"
+    }
+   ]
+  },
+  "output_tokens": 22,
+  "text": "",
+  "tool_calls": [
+   {
+    "arguments": {
+     "query": "campaign",
+     "service": "frontend"
+    },
+    "id": "call_17770799011365210810",
+    "name": "search_logs"
+   }
+  ],
+  "used_fallback": true
+ }
+}

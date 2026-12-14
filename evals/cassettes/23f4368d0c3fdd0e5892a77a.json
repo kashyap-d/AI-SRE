@@ -1,0 +1,25 @@
+{
+ "key": "23f4368d0c3fdd0e5892a77a",
+ "last_message": "Alert:\n{\"labels\": {\"service\": \"frontend\", \"severity\": \"sev3\", \"alertname\": \"FrontendRequestRateHigh\"}, \"annotations\": {\"summary\": \"Frontend request rate 4x normal\"}, \"startsAt\": \"<time>\", \"status\": \"firing\"}\n\nRecord:\n{\"triage\": {\"service\": \"frontend\", \"symptom\": \"Frontend request rate 4x normal\", \"s",
+ "node": "write_report",
+ "response": {
+  "cost_usd": 0.0006588,
+  "input_tokens": 896,
+  "latency_ms": 2290,
+  "message": {
+   "content": "{\"title\": \"Frontend Request Rate High\", \"summary\": \"The frontend service experienced a 4x increase in request rate compared to one hour ago.\", \"cause\": \"A traffic spike increased the request rate from 40 RPS to 160 RPS, raising CPU usage to 78 percent without causing elevated error rates or latency.\", \"evidence\": [\"ev_1\", \"ev_2\", \"ev_3\"], \"action\": \"It was proposed to take no action as the system is coping with the load without degraded service.\", \"outcome\": \"No action was taken and the incident was resolved as a benign traffic spike.\", \"follow_ups\": [\"Monitor frontend CPU usage and request rate trends.\", \"Set up automated alerts for sustained traffic anomalies.\"]}",
+   "provider_specific_fields": {
+    "extra_content": {
+     "google": {
+      "thought_signature": "EqMBCqABAVjVB3sJsmEIMUyAjTvGOOtEeVKk9WLZVoAOrXN1l0rdgbs85nS6pWMBfd0fHfemslYKQnW09axFaJoSqMX0EcTiCJBl1ywgFCGtnXWbB9ixtEFTvL96qshNtHQeHaIJvoCpqlo0rTawNnSRGluoSwvBVg+96O41GRLAdDPBkgtcCyLTaAIBwHPdYdAtO6tUj/Yg9XJ/IH/xy0CiLXAd/Q=="
+     }
+    }
+   },
+   "role": "assistant"
+  },
+  "output_tokens": 156,
+  "text": "{\"title\": \"Frontend Request Rate High\", \"summary\": \"The frontend service experienced a 4x increase in request rate compared to one hour ago.\", \"cause\": \"A traffic spike increased the request rate from 40 RPS to 160 RPS, raising CPU usage to 78 percent without causing elevated error rates or latency.\", \"evidence\": [\"ev_1\", \"ev_2\", \"ev_3\"], \"action\": \"It was proposed to take no action as the system is coping with the load without degraded service.\", \"outcome\": \"No action was taken and the incident was resolved as a benign traffic spike.\", \"follow_ups\": [\"Monitor frontend CPU usage and request rate trends.\", \"Set up automated alerts for sustained traffic anomalies.\"]}",
+  "tool_calls": [],
+  "used_fallback": false
+ }
+}

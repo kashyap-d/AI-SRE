@@ -1,0 +1,40 @@
+{
+ "key": "9741e909d8b004fd3e6571ac",
+ "last_message": "Alert:\n{\"labels\": {\"service\": \"checkout\", \"severity\": \"sev3\", \"alertname\": \"CheckoutLatencyHigh\"}, \"annotations\": {\"summary\": \"checkout p95 latency above 2s\"}, \"startsAt\": \"<time>\", \"status\": \"firing\"}\n\nTriage:\n{\"service\": \"checkout\", \"symptom\": \"checkout p95 latency above 2s\", \"severity\": \"sev3\", \"",
+ "node": "investigate",
+ "response": {
+  "cost_usd": 0.0006684,
+  "input_tokens": 2078,
+  "latency_ms": 562,
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqMBCqABAVjVB3sDXg063P6277CyMet/rxjaAXA4xOEfvPZH7GkFzo7Ic46fYuXUC8tDI42/m5/s6H/W7daG+01riefawKWcn9Bt/d9Cp16Dd+ZMEtTqQlMAPUp90zeS5QzQNNIRZkz0ykIByNalAf84ANrTbDWkCS7c5vKm5d5bbpvIQqBuM+PePSEe2JZsAaY7YqioRtZ4P0/jXri+QIROtW+E0A=="
+      }
+     },
+     "function": {
+      "arguments": "{\"service\":\"checkout\"}",
+      "name": "get_service_health"
+     },
+     "id": "call_18031923286467704884",
+     "type": "function"
+    }
+   ]
+  },
+  "output_tokens": 18,
+  "text": "",
+  "tool_calls": [
+   {
+    "arguments": {
+     "service": "checkout"
+    },
+    "id": "call_18031923286467704884",
+    "name": "get_service_health"
+   }
+  ],
+  "used_fallback": true
+ }
+}

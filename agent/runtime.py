@@ -61,7 +61,7 @@ async def langgraph_agent(
     async with checkpointer(settings.database_url.get_secret_value()) as saver:
         fixer = remediator or await MCPRemediator(settings.remediation_mcp_url).connect()
         ctx = Ctx(
-            pool, events, gateway, tools, fixer, settings.max_tool_calls,
+            pool, events, gateway, tools, fixer, settings.max_tool_calls, index_reports=settings.index_reports,
             verify_attempts=settings.verify_attempts, verify_interval_s=settings.verify_interval_s,
         )  # fmt: skip
         try:

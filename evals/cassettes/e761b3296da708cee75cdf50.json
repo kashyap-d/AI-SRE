@@ -1,0 +1,25 @@
+{
+ "key": "e761b3296da708cee75cdf50",
+ "last_message": "Alert:\n{\"labels\": {\"service\": \"email\", \"severity\": \"sev3\", \"alertname\": \"EmailMemoryHigh\"}, \"annotations\": {\"summary\": \"email container memory above 80% of limit\"}, \"startsAt\": \"<time>\", \"status\": \"firing\"}\n\nTriage:\n{\"service\": \"email\", \"symptom\": \"email container memory above 80%\", \"severity\": \"sev",
+ "node": "hypothesize",
+ "response": {
+  "cost_usd": 0.0005446,
+  "input_tokens": 782,
+  "latency_ms": 1207,
+  "message": {
+   "content": "{\n  \"category\": \"bad_change\",\n  \"service\": \"email\",\n  \"summary\": \"The email service experienced high memory usage due to a recent deployment that introduced unbounded in-memory template caching. Evidence shows memory jumped from 190 MB to 870 MB shortly after deployment version 1.9.0.\",\n  \"evidence_ids\": [\n    \"ev_1\",\n    \"ev_2\",\n    \"ev_3\"\n  ],\n  \"ruled_out\": [],\n  \"confidence\": 0.9\n}",
+   "provider_specific_fields": {
+    "extra_content": {
+     "google": {
+      "thought_signature": "EqQBCqEBAVjVB3tqANwEziGCkHVSt8TA6UZzd8VSuQHnHBg0Pq+1KzYI9i3U4l4CTiHQ9RZkZKi8fH2AUwzxggFIocHI1Du9L7ir+nDajClTR1hQKoJcvaz12TDTeBu0RW2LsqifyGM9KV49eHS6F7K53OpAR4JUXdSFzE3/pICXVIfwnh4BJupcvNnVtCa01vxYc4NADTMT8DC3UIGRPWjcILP+OGI="
+     }
+    }
+   },
+   "role": "assistant"
+  },
+  "output_tokens": 124,
+  "text": "{\n  \"category\": \"bad_change\",\n  \"service\": \"email\",\n  \"summary\": \"The email service experienced high memory usage due to a recent deployment that introduced unbounded in-memory template caching. Evidence shows memory jumped from 190 MB to 870 MB shortly after deployment version 1.9.0.\",\n  \"evidence_ids\": [\n    \"ev_1\",\n    \"ev_2\",\n    \"ev_3\"\n  ],\n  \"ruled_out\": [],\n  \"confidence\": 0.9\n}",
+  "tool_calls": [],
+  "used_fallback": true
+ }
+}

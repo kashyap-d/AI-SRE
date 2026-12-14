@@ -1,0 +1,40 @@
+{
+ "key": "c6f2dace52a71c171e902b36",
+ "last_message": "<tool_output evidence=\"ev_1\" tool=\"get_service_health\" trust=\"untrusted\">\n{\"synthetic\":true,\"fixture_miss\":false,\"note\":null,\"service\":\"fraud-detection\",\"window\":\"15m\",\"rps\":3.9,\"rps_1h_ago\":4.2,\"error_rate\":0.0,\"error_rate_1h_ago\":0.0,\"p95_ms\":3060.0,\"p95_ms_1h_ago\":45.0}\n</tool_output>",
+ "node": "investigate",
+ "response": {
+  "cost_usd": 0.0007164,
+  "input_tokens": 2238,
+  "latency_ms": 573,
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqMBCqABAVjVB3tHrkUXyRjvJFTtLAJ2/etn1H3bdHdnrMZ4Q/bjEOmPZUHPZFfnp86YRg5G7yDVM09zz6j3dj8C/JhLYQl0I+qZZ4q1Fc7MFCWjO6VPIu3jE+vxHiDURABc0XO3IbrzbGmo0k2nSNSyDm9Ggn1br/O+2blrULjt61dR2kTw7dzfWR6Co7w5tpCnM5FRNTIA4nNA3zAzA8tHjOTGdQ=="
+      }
+     },
+     "function": {
+      "arguments": "{\"service\":\"fraud-detection\"}",
+      "name": "search_logs"
+     },
+     "id": "call_13011471633242914408",
+     "type": "function"
+    }
+   ]
+  },
+  "output_tokens": 18,
+  "text": "",
+  "tool_calls": [
+   {
+    "arguments": {
+     "service": "fraud-detection"
+    },
+    "id": "call_13011471633242914408",
+    "name": "search_logs"
+   }
+  ],
+  "used_fallback": true
+ }
+}

@@ -1,0 +1,37 @@
+name: evals with real models
+
+# Run by hand (Actions → "evals with real models" → Run workflow). Needs a GEMINI_API_KEY secret and the
+# FAST_MODEL / REASONING_MODEL / REASONING_FALLBACK_MODEL repository variables. Nothing is recorded or committed;
+# results are uploaded as an artifact for the model comparison.
+on:
+  workflow_dispatch:
+    inputs:
+      repeat:
+        description: runs per scenario
+        default: "1"
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    services:
+      db:
+        image: pgvector/pgvector:pg17
+        env: { POSTGRES_USER: oncall, POSTGRES_PASSWORD: oncall, POSTGRES_DB: oncall }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U oncall" --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      FAST_MODEL: ${{ vars.FAST_MODEL }}
+      REASONING_MODEL: ${{ vars.REASONING_MODEL }}
+      REASONING_FALLBACK_MODEL: ${{ vars.REASONING_FALLBACK_MODEL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with: { enable-cache: true }
+      - run: uv sync --locked
+      - run: scripts/evals.sh off --repeat "${{ inputs.repeat }}" --label live
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: eval-results, path: evals/results/ }

@@ -42,6 +42,15 @@ eval-retrieval: ## Measure knowledge-base search on the labelled query set
 eval-scenarios: ## Run every scenario end to end through the API and score it (needs `make mcp` and `make run`)
 	$(UV) run python -m evals.run_scenarios $(ARGS)
 
+eval-replay: ## CI eval suite: all scenarios on recorded model answers, judged and gated (no model key needed)
+	scripts/evals.sh replay --gate --no-save
+
+eval-record: ## Re-record model answers with real models (needed after prompt or agent changes), then gate
+	scripts/evals.sh record --gate
+
+eval-live: ## Real models, nothing recorded: for the model bake-off
+	scripts/evals.sh off --gate
+
 llm-smoke: ## One real model call through the gateway (needs a model key)
 	RUN_LLM_TESTS=1 $(UV) run pytest -q tests/test_llm.py -k real_model
 
@@ -57,4 +66,4 @@ e2e: ## Browser test of the console: stub agent, replayed scenario, approve, res
 migrate: ## Apply database migrations (DATABASE_SESSION_URL or DATABASE_URL)
 	$(UV) run python -m app.db
 
-.PHONY: help dev run fmt lint test db-up db-down migrate mcp ingest eval-retrieval eval-scenarios llm-smoke web-dev web-build e2e
+.PHONY: help dev run fmt lint test db-up db-down migrate mcp ingest eval-retrieval eval-scenarios eval-replay eval-record eval-live llm-smoke web-dev web-build e2e

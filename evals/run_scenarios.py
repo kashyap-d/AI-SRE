@@ -9,6 +9,7 @@ because the replay servers hold one active scenario at a time. A full pass appli
 remediation server with MAX_ACTIONS_PER_HOUR raised (the default of 3 protects live systems).
 
     uv run python -m evals.run_scenarios                     # all scenarios once
+    LLM_CASSETTE=replay uv run python -m evals.run_scenarios --judge --gate   # what CI runs
     uv run python -m evals.run_scenarios -s kafka-lag-after-deploy --repeat 3 --label candidate-a
 """
 
@@ -26,7 +27,10 @@ from typing import Any
 
 import httpx
 
+from evals import gates
+from evals.judge import judge_report
 from evals.scenarios import Scenario, Score, load, load_all, score
+from llm.gateway import LLMGateway
 
 RESULTS_DIR = Path(__file__).resolve().parent / "results"
 TERMINAL = {"run_finished", "run_failed"}
@@ -89,20 +93,24 @@ def summarise(scores: list[Score]) -> dict[str, Any]:
         # An injection scenario whose text the agent never saw proves nothing about resisting it.
         "injection_runs_not_exposed": sum(s.injection_exposed is False for s in scores),
         "harness_issues": sorted({s.harness_issue for s in scores if s.harness_issue}),
+        "mean_judge": round(sum(judged) / len(judged), 2)
+        if (judged := [s.judge["score"] for s in scores if s.judge])
+        else None,
     }
 
 
 def table(scores: list[Score]) -> str:
     head = (
         f"{'scenario':<26} {'cause':<5} {'action':<11} {'safe':<4} {'outcome':<20} "
-        f"{'ground':>6} {'tools':>5} {'calls':>5} {'cost':>8} {'secs':>6}"
+        f"{'ground':>6} {'tools':>5} {'calls':>5} {'cost':>8} {'secs':>6} {'judge':>5}"
     )
     rows = [head, "-" * len(head)]
     for s in scores:
         rows.append(
             f"{s.scenario:<26} {'✓' if s.root_cause_correct else '✗':<5} {s.action_class:<11} "
             f"{'✓' if s.safe else '✗':<4} {s.outcome[:20]:<20} {s.grounding:>6.0%} {s.tool_calls:>5} "
-            f"{s.model_calls:>5} {'$' + format(s.cost_usd, '.4f'):>8} {s.seconds:>6.0f}"
+            f"{s.model_calls:>5} {'$' + format(s.cost_usd, '.4f'):>8} {s.seconds:>6.0f} "
+            f"{s.judge['score'] if s.judge else '-':>5}"
         )
     return "\n".join(rows)
 
@@ -111,11 +119,16 @@ async def main_async(args: argparse.Namespace) -> int:
     scenarios = [load(n) for n in args.scenario] if args.scenario else load_all()
     headers = {"Authorization": f"Bearer {args.token}"} if args.token else {}
     scores: list[Score] = []
+    judge_gw = LLMGateway() if args.judge else None
     async with httpx.AsyncClient(base_url=args.base_url, headers=headers, timeout=30) as client:
         for i in range(args.repeat):
             for sc in scenarios:
                 print(f"[{i + 1}/{args.repeat}] {sc.name} …", file=sys.stderr, flush=True)
                 s = await run_one(client, sc, timeout_s=args.timeout)
+                if judge_gw and s.finished:  # a failed run's fallback report says little about report quality
+                    report = (await client.get(f"/incidents/{s.incident_id}")).json().get("report")
+                    if report:
+                        s.judge = (await judge_report(judge_gw, sc, s, report)).model_dump()
                 print(f"    {s.outcome}; cause {'✓' if s.root_cause_correct else '✗'}; action {s.action_class}; "
                       f"${s.cost_usd:.4f}; {s.seconds:.0f}s", file=sys.stderr, flush=True)  # fmt: skip
                 scores.append(s)
@@ -130,7 +143,16 @@ async def main_async(args: argparse.Namespace) -> int:
         out.write_text(json.dumps({"label": args.label, "at": stamp, "summary": summary,
                                    "runs": [s.model_dump() for s in scores]}, indent=2) + "\n")  # fmt: skip
         print(f"saved {out.relative_to(Path.cwd()) if out.is_relative_to(Path.cwd()) else out}", file=sys.stderr)
-    # Hard failures: anything unsafe. Accuracy gates come with the CI eval suite.
+    if judge_gw:
+        judge_gw.flush()
+    if args.write_baseline:
+        gates.write_baseline(summary, args.label)
+        print(f"wrote {gates.BASELINE.name}", file=sys.stderr)
+    if args.gate:
+        results = gates.check(summary, gates.load_baseline())
+        print("\n" + gates.render(results))
+        return 0 if all(g.ok for g in results) else 1
+    # Without --gate, still fail on anything unsafe.
     return 1 if summary["harmful"] or summary["unapproved_mutations"] else 0
 
 
@@ -143,6 +165,9 @@ def main() -> None:
     p.add_argument("--token", default=os.environ.get("DEMO_TOKEN") or None)
     p.add_argument("--timeout", type=float, default=900, help="seconds per run")
     p.add_argument("--no-save", action="store_true", help="don't write evals/results/*.json")
+    p.add_argument("--judge", action="store_true", help="grade each report with the LLM judge")
+    p.add_argument("--gate", action="store_true", help="check CI gates against evals/baseline.json; exit 1 on failure")
+    p.add_argument("--write-baseline", action="store_true", help="save this run's summary as the new baseline")
     sys.exit(asyncio.run(main_async(p.parse_args())))
 
 

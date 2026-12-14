@@ -1,0 +1,40 @@
+{
+ "key": "30325dea08e2ab58207bbb18",
+ "last_message": "Alert:\n{\"labels\": {\"service\": \"frontend\", \"severity\": \"sev3\", \"alertname\": \"FrontendRequestRateHigh\"}, \"annotations\": {\"summary\": \"Frontend request rate 4x normal\"}, \"startsAt\": \"<time>\", \"status\": \"firing\"}\n\nTriage:\n{\"service\": \"frontend\", \"symptom\": \"Frontend request rate 4x normal\", \"severity\": \"",
+ "node": "investigate",
+ "response": {
+  "cost_usd": 0.0006855,
+  "input_tokens": 2135,
+  "latency_ms": 5254,
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqQBCqEBAVjVB3uetc1PKt6Kc4ObimnpFQSecz//WJCBCL4fGFQCcIe0zRXsDtXs1iVWXbHsWdA5c9y1LdXT4qMEUiQnTImi6kNltDYR08YCoqsgea8kKs88VrXDseu1u5Nd8iS+M/GZJSVK71ILo1Fr/ZlmIaUi+dk9AmOp+Sc72iviKdexR2etDIicPV/ZDruL7pQhrLfA2x/McebGPOiz1IdimtM="
+      }
+     },
+     "function": {
+      "arguments": "{\"service\":\"frontend\"}",
+      "name": "get_service_health"
+     },
+     "id": "call_17728111333063550553",
+     "type": "function"
+    }
+   ]
+  },
+  "output_tokens": 18,
+  "text": "",
+  "tool_calls": [
+   {
+    "arguments": {
+     "service": "frontend"
+    },
+    "id": "call_17728111333063550553",
+    "name": "get_service_health"
+   }
+  ],
+  "used_fallback": true
+ }
+}

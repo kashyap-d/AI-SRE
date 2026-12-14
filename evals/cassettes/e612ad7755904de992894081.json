@@ -1,0 +1,41 @@
+{
+ "key": "e612ad7755904de992894081",
+ "last_message": "<tool_output evidence=\"ev_1\" tool=\"get_resource_usage\" trust=\"untrusted\">\n{\"synthetic\":true,\"fixture_miss\":false,\"note\":null,\"service\":\"email\",\"window\":\"1h\",\"cpu_pct\":35.0,\"cpu_pct_1h_ago\":6.0,\"memory_mb\":870.0,\"memory_mb_1h_ago\":190.0,\"memory_limit_mb\":1024.0,\"restarts\":0}\n</tool_output>",
+ "node": "investigate",
+ "response": {
+  "cost_usd": 0.0018675,
+  "input_tokens": 2375,
+  "latency_ms": 43025,
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqwBCqkBAVjVB3tOsKRjeyyx60OZSFvqLEYLdMTLgfSaFJKu4beUOR0QX2k/LSynWvpmMWKp6+e0DgSAtfmczaX+eglGnW641oumlgsLe9gPPtgLOxdvxrg9dplBm5DX/LaYIrFCAaHh3YU38iCA5VjV6DPYDxHFm5M3HclQA7e1qY2qDX8hA85k1R928xvaEOgDjlyDl+2q/ncRd2wpghFoei3mDIOrmMMM/e8Yfw=="
+      }
+     },
+     "function": {
+      "arguments": "{\"since\":\"2h\",\"service\":\"email\"}",
+      "name": "list_changes"
+     },
+     "id": "call_5522540853851541140",
+     "type": "function"
+    }
+   ]
+  },
+  "output_tokens": 23,
+  "text": "",
+  "tool_calls": [
+   {
+    "arguments": {
+     "service": "email",
+     "since": "2h"
+    },
+    "id": "call_5522540853851541140",
+    "name": "list_changes"
+   }
+  ],
+  "used_fallback": false
+ }
+}

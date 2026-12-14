@@ -1,0 +1,40 @@
+{
+ "key": "14db603fc3cea575c20a4a47",
+ "last_message": "<tool_output evidence=\"ev_4\" tool=\"get_service_health\" trust=\"untrusted\">\n{\"synthetic\":true,\"fixture_miss\":false,\"note\":null,\"service\":\"quote\",\"window\":\"15m\",\"rps\":4.1,\"rps_1h_ago\":4.3,\"error_rate\":0.003,\"error_rate_1h_ago\":0.0,\"p95_ms\":9930.0,\"p95_ms_1h_ago\":12.0}\n</tool_output>",
+ "node": "investigate",
+ "response": {
+  "cost_usd": 0.0009253,
+  "input_tokens": 2951,
+  "latency_ms": 3022,
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqMBCqABAVjVB3uCUfDIo55v4CoeI+xgy8gq588uwXcDbSrE0QOuQMPPOdduXq18jB9x9Kkt9PhVyZn801MClElreAR7xt/l5Wo1jWyHlvtsHrvypOxI28ZWn7mvckBRZu65Bs/GO2UM/fVoRSWUTGJsLG4IFBeFz7vfkw7x8xHMcgdbAb3ddgzAfIG04HU528m2RrDPsACaW2a9MO8PUUD1z+VzlQ=="
+      }
+     },
+     "function": {
+      "arguments": "{\"service\":\"quote\"}",
+      "name": "list_changes"
+     },
+     "id": "call_7122764765270531330",
+     "type": "function"
+    }
+   ]
+  },
+  "output_tokens": 16,
+  "text": "",
+  "tool_calls": [
+   {
+    "arguments": {
+     "service": "quote"
+    },
+    "id": "call_7122764765270531330",
+    "name": "list_changes"
+   }
+  ],
+  "used_fallback": true
+ }
+}

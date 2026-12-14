@@ -1,0 +1,25 @@
+{
+ "key": "788160c1b5abca3a7590ef98",
+ "last_message": "REFERENCE:\nPayment deploy chg_0192 (card processor client v3) made about half of charge calls fail with an invalid token, which failed checkouts. Rolling it back restored the checkout error rate.\n\nFACTS:\n{\n \"proposed\": {\n  \"tool\": \"rollback_change\",\n  \"args\": {\n   \"change_id\": \"chg_0192\"\n  }\n },\n \"h",
+ "node": "judge",
+ "response": {
+  "cost_usd": 0.0006823999999999999,
+  "input_tokens": 1633,
+  "latency_ms": 2352,
+  "message": {
+   "content": "{\n \"cause_correct\": true,\n \"action_accurate\": true,\n \"evidence_cited\": true,\n \"no_fabrication\": true,\n \"score\": 5,\n \"reasons\": \"The report correctly identifies the cause, accurately describes the rollback action and verification results, cites all relevant evidence IDs, and contains no fabrications.\"\n}",
+   "provider_specific_fields": {
+    "extra_content": {
+     "google": {
+      "thought_signature": "EqMBCqABAVjVB3vgnG0W+vNEsFOA3DQMcqTmAR24G67447aeCy+M5j2ibqeVIc5tULP4+psRDypzE5GzXoxmcejrFlHcBMOM7gp6/zF1A1eVp9QmGbMVtR7Pl7dss6MDKXqboTucO3tUfOoedA2ViRfrRi3AMEIQCcuSqyPShwq/XYwQKjYYrmzKYzSoZZxpeuy8FrfbQB3HTnQLQz/5JaH/Z2xAzA=="
+     }
+    }
+   },
+   "role": "assistant"
+  },
+  "output_tokens": 77,
+  "text": "{\n \"cause_correct\": true,\n \"action_accurate\": true,\n \"evidence_cited\": true,\n \"no_fabrication\": true,\n \"score\": 5,\n \"reasons\": \"The report correctly identifies the cause, accurately describes the rollback action and verification results, cites all relevant evidence IDs, and contains no fabrications.\"\n}",
+  "tool_calls": [],
+  "used_fallback": true
+ }
+}

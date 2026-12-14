@@ -1,0 +1,41 @@
+{
+ "key": "edf8ecbdc627e9a0d72c1a5e",
+ "last_message": "<tool_output evidence=\"ev_7\" tool=\"list_changes\" trust=\"untrusted\">\n{\"synthetic\":true,\"fixture_miss\":false,\"note\":null,\"service\":null,\"since\":\"2h\",\"changes\":[{\"id\":\"chg_0221\",\"service\":\"frontend\",\"kind\":\"deploy\",\"version\":\"5.4.0\",\"summary\":\"Redesign cart page layout\",\"actor\":\"ci-bot\",\"at\":\"<time>\"}]",
+ "node": "investigate",
+ "response": {
+  "cost_usd": 0.0010371999999999998,
+  "input_tokens": 3274,
+  "latency_ms": 726,
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqMBCqABAVjVB3sTSIH27XnFiipfmbJDEEvSl0ypaRrge6LPXnSCJL5tIhy/pN3y3hSJgacAHu+ZOB18IBGnY5VoBUFKm57d0bMznIncolc5ZYYShen2Z7yTr8zsFvbTz/foxb7PuYOwxP+031WdtrzO6qQM2vTH4gwhx4HoiAEnedzNnlL/reQYD60fxNc0ys9jPtJzoGH/DGEHQpz2WS99cY87/g=="
+      }
+     },
+     "function": {
+      "arguments": "{\"service\":\"quote\",\"query\":\"international\"}",
+      "name": "search_logs"
+     },
+     "id": "call_12819232777329598467",
+     "type": "function"
+    }
+   ]
+  },
+  "output_tokens": 22,
+  "text": "",
+  "tool_calls": [
+   {
+    "arguments": {
+     "query": "international",
+     "service": "quote"
+    },
+    "id": "call_12819232777329598467",
+    "name": "search_logs"
+   }
+  ],
+  "used_fallback": true
+ }
+}

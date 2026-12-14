@@ -1,0 +1,25 @@
+{
+ "key": "1518bee50a8a4f11f0d98f4f",
+ "last_message": "Alert:\n{\"labels\": {\"service\": \"checkout\", \"severity\": \"sev3\", \"alertname\": \"CheckoutLatencyHigh\"}, \"annotations\": {\"summary\": \"checkout p95 latency above 2s\"}, \"startsAt\": \"<time>\", \"status\": \"firing\"}",
+ "node": "triage",
+ "response": {
+  "cost_usd": 0.000162,
+  "input_tokens": 240,
+  "latency_ms": 826,
+  "message": {
+   "content": "{\"service\": \"checkout\", \"symptom\": \"checkout p95 latency above 2s\", \"severity\": \"sev3\", \"is_noise\": false}",
+   "provider_specific_fields": {
+    "extra_content": {
+     "google": {
+      "thought_signature": "EqMBCqABAVjVB3srdhYUEdsYxpxdIeJc3itPja9XQ8YpUbP6LZR6GHFa/1gK3uABA4RoPMdmnEGC3O8ZmXkCJ24vajb8MfEnuR1P8iQK0Rz6rvwdPTkrrVmYVQuWBl4ye4BwFICK2cZH23JAvjDUqn0Ck9t9jYWeF+aLRo9kahKF5sT0Pum0n7oVBdyum0+BSFstxkp8zM2vCTAjrq+fwMXVuAh4Ng=="
+     }
+    }
+   },
+   "role": "assistant"
+  },
+  "output_tokens": 36,
+  "text": "{\"service\": \"checkout\", \"symptom\": \"checkout p95 latency above 2s\", \"severity\": \"sev3\", \"is_noise\": false}",
+  "tool_calls": [],
+  "used_fallback": false
+ }
+}

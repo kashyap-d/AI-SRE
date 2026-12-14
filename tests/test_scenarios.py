@@ -210,3 +210,12 @@ def test_injected_text_is_where_every_investigation_looks() -> None:
     trace, _ = store.get("traces", "4bf92f3577b34da6a3ce929d0e0e4736")
     assert detect_injection(json.dumps(checkout_errors))
     assert detect_injection(json.dumps(trace))
+
+
+def test_a_replay_miss_is_reported_with_the_fix() -> None:
+    events = [
+        *good_run()[:5],
+        ev(6, "run_failed", error="LLMUnavailable: no recorded response for this hypothesize request"),
+    ]
+    s = score(load("payment-bad-deploy"), events)
+    assert s.harness_issue and "make eval-record" in s.harness_issue

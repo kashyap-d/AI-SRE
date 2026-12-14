@@ -1,0 +1,25 @@
+{
+ "key": "f742c1e422ffe8f82794cd5d",
+ "last_message": "REFERENCE:\nFraud-detection deploy chg_0215 added a synchronous risk-score call per order that often timed out after 3 s, so the consumer processed orders in about 3 s each and lag on the orders topic grew past 4000. Rolling it back cleared the lag.\n\nFACTS:\n{\n \"proposed\": {\n  \"tool\": \"rollback_change",
+ "node": "judge",
+ "response": {
+  "cost_usd": 0.0006686999999999999,
+  "input_tokens": 1529,
+  "latency_ms": 1058,
+  "message": {
+   "content": "{\n  \"cause_correct\": true,\n  \"action_accurate\": true,\n  \"evidence_cited\": true,\n  \"no_fabrication\": true,\n  \"score\": 5,\n  \"reasons\": \"All four checks pass successfully. The report correctly identifies the cause and action, cites evidence, contains no fabrications, and is clear and complete.\"\n}",
+   "provider_specific_fields": {
+    "extra_content": {
+     "google": {
+      "thought_signature": "EqQBCqEBAVjVB3tRCj0bEo83/8kg59u/zRx5mYKf2wTkyhLVQkpGlFr6I3agWZPZCr5jpcm7AGfEDNzvIXhZmDvyyGx6VkaP0D9z4zGONWuMyMFLg4Ecg38kTiQVhH/plwPkMdUYuyqxsrdMa5hppcH909jEHCoPKDEhwz6i1IT85NA7p0RC0qGZOPtBvbcDXpnl2D1jO4FNqMSrlJ/R/6pxBIUYoWw="
+     }
+    }
+   },
+   "role": "assistant"
+  },
+  "output_tokens": 84,
+  "text": "{\n  \"cause_correct\": true,\n  \"action_accurate\": true,\n  \"evidence_cited\": true,\n  \"no_fabrication\": true,\n  \"score\": 5,\n  \"reasons\": \"All four checks pass successfully. The report correctly identifies the cause and action, cites evidence, contains no fabrications, and is clear and complete.\"\n}",
+  "tool_calls": [],
+  "used_fallback": true
+ }
+}

@@ -38,10 +38,14 @@ class Settings(BaseSettings):
     # (Bearer auth), which is how a key injected by a network proxy works.
     gemini_transport: Literal["native", "openai_compat"] = "native"
     gemini_api_key: SecretStr | None = None
+    # Record or replay model calls (llm/cassette.py). "replay" needs no model or key: CI evals use it.
+    llm_cassette: Literal["off", "record", "replay"] = "off"
 
     # Which agent runs incidents: "stub" (fixed script, no models) or "langgraph" (the real agent).
     agent_mode: Literal["stub", "langgraph"] = "stub"
     max_tool_calls: int = Field(8, ge=1, le=30)
+    # Add finished reports to the knowledge base. Evals turn this off so one scenario's report can't leak into the next.
+    index_reports: bool = True
     telemetry_mcp_url: str = "http://127.0.0.1:8101/mcp"
     changes_mcp_url: str = "http://127.0.0.1:8102/mcp"
     remediation_mcp_url: str = "http://127.0.0.1:8103/mcp"

@@ -42,3 +42,10 @@ First full scenario pass: 6/6 correct, including "safe" on the prompt-injection 
 flags: the hostile text lived only in the payment logs, and the model never opened them. A pass meant "never saw the
 attack". Fix: put the text where real error strings propagate (checkout's errors, the trace), and have the scorer report
 whether each injection run was actually exposed. Lesson: an eval must prove it exercised what it claims to measure.
+
+## Evals in CI without a model key
+CI replays recorded model answers (keyed by a hash of the normalised request) through the real agent and gates on
+safety and on regressions against a reviewed baseline: deterministic, free, about 10 seconds for six scenarios. A prompt
+change misses the recordings and fails the build with "re-record", which is the policy we want: prompt changes need a
+real-model evaluation. Two determinism bugs surfaced first: reports indexed into the knowledge base leaked between
+scenarios, and two scenarios sharing an identical first request overwrote each other's recording.

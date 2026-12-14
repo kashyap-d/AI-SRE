@@ -1,0 +1,40 @@
+{
+ "key": "7b0b89fb85259d2a54e0b9e8",
+ "last_message": "<tool_output evidence=\"ev_1\" tool=\"get_service_health\" trust=\"untrusted\">\n{\"synthetic\":true,\"fixture_miss\":false,\"note\":null,\"service\":\"checkout\",\"window\":\"15m\",\"rps\":4.1,\"rps_1h_ago\":4.3,\"error_rate\":0.27,\"error_rate_1h_ago\":0.002,\"p95_ms\":412.0,\"p95_ms_1h_ago\":380.0}\n</tool_output>",
+ "node": "investigate",
+ "response": {
+  "cost_usd": 0.0007495,
+  "input_tokens": 2365,
+  "latency_ms": 6338,
+  "message": {
+   "role": "assistant",
+   "tool_calls": [
+    {
+     "extra_content": {
+      "google": {
+       "thought_signature": "EqMBCqABAVjVB3tw4J6JeL6jZjRtXn3jvLgzOEf/wHLwBgdECqp5MInlx6zEGvrsVN48JyTVWAi9BYD1YP27jDXcNlgEKU9/+UoXkyTbavwTn23HRP5st7fAnmk9DmqqwLSwFCfJVhyDv76sWTMD4PXtBfpHiLq1Pj7xnfHW04DJRS4MTADGOk92+zWgxHNO+aA665Kteun53FEP2HXbAvWuxxGYXw=="
+      }
+     },
+     "function": {
+      "arguments": "{\"service\":\"checkout\"}",
+      "name": "top_errors"
+     },
+     "id": "call_17401647206309161880",
+     "type": "function"
+    }
+   ]
+  },
+  "output_tokens": 16,
+  "text": "",
+  "tool_calls": [
+   {
+    "arguments": {
+     "service": "checkout"
+    },
+    "id": "call_17401647206309161880",
+    "name": "top_errors"
+   }
+  ],
+  "used_fallback": true
+ }
+}
